@@ -1,0 +1,19 @@
+# Default
+* text=auto
+
+# Windows scripts
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Shell scripts (Linux)
+*.sh text eol=lf
+
+# Java / JS / TS / config
+*.java text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.properties text eol=lf
