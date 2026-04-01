@@ -1,0 +1,20 @@
+.navbar .nav-link {
+  font-size: 16px;
+  color: #222;
+}
+
+.navbar .nav-link:hover {
+  color: #ff6b35;
+}
+
+.btn-custom {
+  background-color: #ff6b35 !important;
+  color: white !important;
+  border-radius: 8px !important;
+  padding: 6px 18px !important;
+  border: none !important;
+}
+
+.btn-custom:hover {
+  background-color: #e65a2b;
+}
