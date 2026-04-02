@@ -1,6 +1,18 @@
 import ferrari from "../../assets/ferrari_background.png";
+import ApiService from "../../services/ApiService";
 
 function HomePage(): React.JSX.Element {
+  const handleSearchCars = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      const cars = await ApiService.getAllCars();
+      console.log(cars);
+    } catch (error: any) {
+      console.error(error);
+    }
+  };
+
   return (
     <section
       className="py-5"
@@ -63,6 +75,7 @@ function HomePage(): React.JSX.Element {
                     <button
                       className="btn btn-warning w-100 fw-semibold text-white"
                       type="submit"
+                      onClick={handleSearchCars}
                     >
                       Szukaj dostępnych aut
                     </button>

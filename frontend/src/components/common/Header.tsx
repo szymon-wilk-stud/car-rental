@@ -45,11 +45,8 @@ function Header(): React.JSX.Element {
 
           {/* Right side actions */}
           <div className="d-flex align-items-center gap-3 justify-content-center">
-            <Link to="/login" className="nav-link ">
+            <Link to="/login" className="btn btn-custom">
               Zaloguj się
-            </Link>
-            <Link to="/register" className="btn btn-custom">
-              Rezerwuj
             </Link>
           </div>
         </div>
