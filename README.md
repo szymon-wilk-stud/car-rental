@@ -27,6 +27,16 @@ frontend/  # React application
 
 ---
 
+## Environment Setup
+
+1. Copy the environment file:
+   ```bash
+   cd frontend
+   cp .env.example .env
+   ```
+
+---
+
 ## Run Locally
 
 ### 1. Start database
@@ -57,18 +67,6 @@ npm run dev
 * Frontend: http://localhost:5173
 * Backend: http://localhost:8080
 * Health check: http://localhost:8080/api/health
-
----
-
-## Environment Variables
-
-### Frontend (`frontend/.env`)
-
-```
-VITE_API_URL=http://localhost:8080
-```
-
-After changing `.env`, restart the frontend dev server.
 
 ---
 

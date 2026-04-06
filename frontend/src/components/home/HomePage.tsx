@@ -1,16 +1,11 @@
 import ferrari from "../../assets/ferrari_background.png";
-import ApiService from "../../services/ApiService";
+import { useNavigate } from "react-router-dom";
 
 function HomePage(): React.JSX.Element {
+  const navigate = useNavigate();
   const handleSearchCars = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    try {
-      const cars = await ApiService.getAllCars();
-      console.log(cars);
-    } catch (error: any) {
-      console.error(error);
-    }
+    navigate("/search");
   };
 
   return (
