@@ -1,5 +1,7 @@
 import axios from "axios";
 import type { Car } from "./Car";
+import type { UserRegisterRequest } from "./UserRegisterRequest";
+import type { UserRegisterResponse } from "./UserRegisterResponse";
 
 export default class ApiService {
   static BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
@@ -15,5 +17,16 @@ export default class ApiService {
       headers: this.getHeader(),
     });
     return resp.data;
+  }
+
+  static async registerUser(
+    registrationData: UserRegisterRequest,
+  ): Promise<UserRegisterResponse> {
+    const response = await axios.post<UserRegisterResponse>(
+      `${this.BASE_URL}/users`,
+      registrationData,
+    );
+
+    return response.data;
   }
 }
