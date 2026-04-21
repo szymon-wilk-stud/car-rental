@@ -1,9 +1,12 @@
 package rental.car.appbackend;
 
+import rental.car.appbackend.dto.AuthResponse;
 import rental.car.appbackend.model.User;
 import rental.car.appbackend.repository.UserRepository;
+import rental.car.appbackend.service.AuthService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import java.util.List;
 
@@ -13,10 +16,12 @@ public class UserController {
     
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
 
-    public UserController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserController(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthService authService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -25,9 +30,11 @@ public class UserController {
     }
 
     @PostMapping
-    public User createUser(@Valid @RequestBody User user) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthResponse createUser(@Valid @RequestBody User user) {
         user.setIsAdmin(false);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        return authService.createAuthResponse(savedUser);
     }
 }
