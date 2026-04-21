@@ -10,7 +10,7 @@ import rental.car.appbackend.service.AuthService;
 
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.refEq;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -33,7 +33,7 @@ class AuthControllerTest {
                 false
         );
 
-        when(authService.authenticate(refEq(new AuthRequest("user@example.com", "password123"))))
+        when(authService.authenticate(eq(new AuthRequest("user@example.com", "password123"))))
                 .thenReturn(response);
 
         mockMvc.perform(post("/api/auth/login")
