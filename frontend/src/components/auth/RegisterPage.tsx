@@ -179,7 +179,9 @@ function RegisterForm(): React.JSX.Element {
 
       setErrors({});
 
-      navigate("/login");
+      ApiService.saveToken(response.token);
+
+      navigate("/home");
     } catch (error) {
       console.error("Błąd rejestracji:", error);
     }
