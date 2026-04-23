@@ -1,0 +1,21 @@
+.btn-submit-orange {
+  background-color: #ff6b35 !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3) !important;
+}
+
+.btn-submit-orange:hover:not(:disabled) {
+  background-color: #e65a2b !important;
+  box-shadow: 0 6px 16px rgba(255, 107, 53, 0.5) !important;
+  transform: translateY(-2px);
+}
+
+.btn-submit-orange:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3) !important;
+}
+
+.btn-submit-orange:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

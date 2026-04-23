@@ -47,6 +47,8 @@ public class AuthService {
                 user.getEmail(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.getDateOfBirth(),
+                user.getDrivingLicense(),
                 user.getIsAdmin()
         );
     }

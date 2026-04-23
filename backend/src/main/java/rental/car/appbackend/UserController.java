@@ -1,6 +1,7 @@
 package rental.car.appbackend;
 
 import rental.car.appbackend.dto.AuthResponse;
+import rental.car.appbackend.dto.AuthRequest;
 import rental.car.appbackend.model.User;
 import rental.car.appbackend.repository.UserRepository;
 import rental.car.appbackend.service.AuthService;
@@ -27,6 +28,11 @@ public class UserController {
     @GetMapping
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    @PostMapping("/login")
+    public AuthResponse login(@Valid @RequestBody AuthRequest request) {
+        return authService.authenticate(request);
     }
 
     @PostMapping
