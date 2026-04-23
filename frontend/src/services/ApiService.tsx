@@ -6,9 +6,19 @@ import type { UserRegisterResponse } from "./UserRegisterResponse";
 export default class ApiService {
   static BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
 
+  static saveToken(token: string): void {
+    localStorage.setItem("token", token);
+  }
+  static getToken() {
+    return localStorage.getItem("token");
+  }
+
   static getHeader(): Record<string, string> {
+    const token = this.getToken();
+
     return {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
   }
 

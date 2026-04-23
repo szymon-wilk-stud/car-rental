@@ -1,9 +1,8 @@
 export interface UserRegisterResponse {
-  id: string;
+  token: string;
+  userId: string;
   email: string;
-  isAdmin: boolean;
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
-  drivingLicense: boolean;
+  isAdmin: boolean;
 }
