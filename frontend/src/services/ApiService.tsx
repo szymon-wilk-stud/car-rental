@@ -30,6 +30,21 @@ export default class ApiService {
     return resp.data;
   }
 
+  static async getAvailableCars(
+    startTimestamp: string,
+    endTimestamp: string,
+  ): Promise<Car[]> {
+    const response = await axios.get<Car[]>(`${this.BASE_URL}/cars`, {
+      headers: this.getHeader(),
+      params: {
+        startTimestamp,
+        endTimestamp,
+      },
+    });
+
+    return response.data;
+  }
+
   static async registerUser(
     registrationData: UserRegisterRequest,
   ): Promise<UserRegisterResponse> {
