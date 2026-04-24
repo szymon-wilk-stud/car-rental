@@ -48,7 +48,9 @@ class UserControllerTest {
                 savedUser.getEmail(),
                 savedUser.getFirstName(),
                 savedUser.getLastName(),
-                false
+                savedUser.getDateOfBirth(),
+                savedUser.getDrivingLicense(),
+                savedUser.getIsAdmin()
         );
 
         when(passwordEncoder.encode("password123")).thenReturn("encoded-password");
