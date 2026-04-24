@@ -8,6 +8,7 @@ import rental.car.appbackend.dto.AuthRequest;
 import rental.car.appbackend.dto.AuthResponse;
 import rental.car.appbackend.service.AuthService;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.eq;
@@ -30,6 +31,8 @@ class AuthControllerTest {
                 "user@example.com",
                 "Jan",
                 "Kowalski",
+                 LocalDate.of(2000, 4, 24),
+                true,
                 false
         );
 
