@@ -19,7 +19,7 @@ function SearchPage(): React.JSX.Element{
           try {
               const data =await ApiService.getAllCars();
               setCars(data);
-          } catch (err){
+          } catch {
               setError('Failed to load cars. Please try again.');
           } finally {
               setLoading(false);

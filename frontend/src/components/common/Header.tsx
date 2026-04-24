@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
-import { FaCarSide } from "react-icons/fa";
+import { FaCarSide, FaUser } from "react-icons/fa";
 import "./Header.css";
+import { useUser } from "../../context/UserContext";
 
 function Header(): React.JSX.Element {
+  const { user, isLoggedIn, logout } = useUser();
+
   return (
     <nav className="navbar navbar-expand-lg bg-light border-bottom shadow-sm py-3">
       <div className="container">
@@ -10,8 +13,9 @@ function Header(): React.JSX.Element {
         <Link
           className="navbar-brand fw-bold d-flex align-items-center"
           to="/home"
+          style={{ fontSize: "1.5rem" }}
         >
-          <FaCarSide style={{ color: "#e76f51", fontSize: "22px" }} />
+          <FaCarSide style={{ color: "#e76f51", fontSize: "28px" }} />
           CarRental
         </Link>
 
@@ -32,12 +36,12 @@ function Header(): React.JSX.Element {
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav mx-auto gap-lg-3 text-center">
             <li className="nav-item">
-              <Link className="nav-link" to="/home">
+              <Link className="nav-link" to="/home" style={{ fontSize: "1.1rem" }}>
                 Strona główna
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" to="/about">
+              <Link className="nav-link" to="/about" style={{ fontSize: "1.1rem" }}>
                 O nas
               </Link>
             </li>
@@ -45,9 +49,32 @@ function Header(): React.JSX.Element {
 
           {/* Right side actions */}
           <div className="d-flex align-items-center gap-3 justify-content-center">
-            <Link to="/login" className="btn btn-custom">
-              Zaloguj się
-            </Link>
+            {isLoggedIn && user ? (
+              <>
+                <div className="d-flex align-items-center gap-2">
+                  <FaUser style={{ color: "#e76f51" }} />
+                  <span className="fw-semibold">
+                    {user.firstName} {user.lastName}
+                  </span>
+                </div>
+                <button
+                  onClick={logout}
+                  className="btn btn-outline-danger"
+                  style={{ fontSize: "0.875rem" }}
+                >
+                  Wyloguj się
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-custom">
+                  Zaloguj się
+                </Link>
+                <Link to="/register" className="btn btn-outline-primary">
+                  Zarejestruj się
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

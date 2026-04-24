@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaUser } from "react-icons/fa";
+import { useUser } from "../../context/UserContext";
 import ApiService from "../../services/ApiService";
 import type { UserRegisterRequest } from "../../services/UserRegisterRequest";
+import type { UserRegisterResponse } from "../../services/UserRegisterResponse";
 
 type FormData = {
   firstName: string;
@@ -26,6 +28,7 @@ type FormErrors = {
 
 function RegisterForm(): React.JSX.Element {
   const navigate = useNavigate();
+  const { login } = useUser();
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -165,8 +168,13 @@ function RegisterForm(): React.JSX.Element {
     };
 
     try {
-      const response = await ApiService.registerUser(registrationData);
+      const response: UserRegisterResponse = await ApiService.registerUser(registrationData);
       console.log("Użytkownik zapisany:", response);
+      
+      // Log in the user immediately after registration
+      login(response);
+      
+      // Clear form
       setFormData({
         firstName: "",
         lastName: "",
@@ -178,8 +186,6 @@ function RegisterForm(): React.JSX.Element {
       });
 
       setErrors({});
-
-      ApiService.saveToken(response.token);
 
       navigate("/home");
     } catch (error) {
