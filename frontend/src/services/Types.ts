@@ -1,0 +1,48 @@
+export type Car ={
+  id: string;
+  make: string;
+  model: string;
+  price: number;
+  fuelType: string;
+  gearbox: string;
+  seats: number;
+  licensePlate: string;
+  imageUrl: string;
+};
+export type AdminCar = Car & {
+  available: boolean;
+};
+export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+export type LoginResponse = {
+  token?: string;
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  dateOfBirth: string;
+  drivingLicense: boolean;
+  isAdmin: boolean;
+};
+
+export type UserRegisterRequest= {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  dateOfBirth: string;
+  drivingLicense: boolean;
+};
+export type UserRegisterResponse = {
+  token: string;
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  dateOfBirth: string;
+  drivingLicense: boolean;
+  isAdmin: boolean;
+};

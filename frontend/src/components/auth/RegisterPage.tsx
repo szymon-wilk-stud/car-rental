@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaUser } from "react-icons/fa";
 import { useUser } from "../../context/UserContext";
 import ApiService from "../../services/ApiService";
-import type { UserRegisterRequest } from "../../services/UserRegisterRequest";
-import type { UserRegisterResponse } from "../../services/UserRegisterResponse";
+import type { UserRegisterRequest } from "../../services/Types";
+import type { UserRegisterResponse } from "../../services/Types";
 
 type FormData = {
   firstName: string;
@@ -168,12 +168,13 @@ function RegisterForm(): React.JSX.Element {
     };
 
     try {
-      const response: UserRegisterResponse = await ApiService.registerUser(registrationData);
+      const response: UserRegisterResponse =
+        await ApiService.registerUser(registrationData);
       console.log("Użytkownik zapisany:", response);
-      
+
       // Log in the user immediately after registration
       login(response);
-      
+
       // Clear form
       setFormData({
         firstName: "",
