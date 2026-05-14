@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { FaCarSide, FaUser } from "react-icons/fa";
 import "./Header.css";
 import { useUser } from "../../context/UserContext";
+import ApiService from "../../services/ApiService";
 
 function Header(): React.JSX.Element {
   const { user, isLoggedIn, logout } = useUser();
+  const isAdmin = ApiService.isAdmin();
 
   return (
     <nav className="navbar navbar-expand-lg bg-light border-bottom shadow-sm py-3">
@@ -36,15 +38,34 @@ function Header(): React.JSX.Element {
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav mx-auto gap-lg-3 text-center">
             <li className="nav-item">
-              <Link className="nav-link" to="/home" style={{ fontSize: "1.1rem" }}>
+              <Link
+                className="nav-link"
+                to="/home"
+                style={{ fontSize: "1.1rem" }}
+              >
                 Strona główna
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" to="/about" style={{ fontSize: "1.1rem" }}>
+              <Link
+                className="nav-link"
+                to="/about"
+                style={{ fontSize: "1.1rem" }}
+              >
                 O nas
               </Link>
             </li>
+            {isAdmin && (
+              <li className="nav-item">
+                <Link
+                  className="nav-link"
+                  to="/admin"
+                  style={{ fontSize: "1.1rem" }}
+                >
+                  Panel Admina
+                </Link>
+              </li>
+            )}
           </ul>
 
           {/* Right side actions */}

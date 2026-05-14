@@ -8,6 +8,10 @@ import AboutPage from "./components/about/AboutPage";
 import SearchPage from "./components/search/SearchPage";
 import RegisterPage from "./components/auth/RegisterPage";
 import LoginPage from "./components/auth/LoginPage";
+import { AdminRoute } from "./services/Guard";
+import AdminLayout from "./components/admin/AdminLayout";
+import FleetPage from "./components/admin/FleetPage";
+import AdminCarFormPage from "./components/admin/AdminCarFormPage";
 
 function App(): React.JSX.Element {
   return (
@@ -20,6 +24,17 @@ function App(): React.JSX.Element {
           <Route path="/search" element={<SearchPage />}></Route>
           <Route path="/register" element={<RegisterPage />}></Route>
           <Route path="/login" element={<LoginPage />}></Route>
+
+          {/* ADMIN ROUTES */}
+          <Route
+            path="/admin"
+            element={<AdminRoute element={<AdminLayout />} />}
+          >
+            <Route index element={<Navigate to="fleet" replace />} />
+            <Route path="fleet" element={<FleetPage />} />
+            <Route path="fleet/new" element={<AdminCarFormPage />} />
+            <Route path="fleet/edit/:id" element={<AdminCarFormPage />} />
+          </Route>
 
           <Route path="*" element={<Navigate to={"/home"} />} />
         </Routes>
