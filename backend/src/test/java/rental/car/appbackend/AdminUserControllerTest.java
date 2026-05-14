@@ -6,6 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import rental.car.appbackend.model.User;
+import rental.car.appbackend.repository.ReservationRepository;
 import rental.car.appbackend.repository.UserRepository;
 
 import java.time.LocalDate;
@@ -28,9 +29,10 @@ class AdminUserControllerTest {
     @Test
     void shouldCreateUserWithSelectedAdminFlag() throws Exception {
         UserRepository userRepository = mock(UserRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
         PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
-                new AdminUserController(userRepository, passwordEncoder)
+                new AdminUserController(userRepository, reservationRepository, passwordEncoder)
         ).build();
 
         User savedUser = createUser();
@@ -38,6 +40,7 @@ class AdminUserControllerTest {
         savedUser.setIsAdmin(true);
 
         when(passwordEncoder.encode("password123")).thenReturn("encoded-password");
+        when(userRepository.existsByEmail("admin@example.com")).thenReturn(false);
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         mockMvc.perform(post("/api/admin/users")
@@ -56,9 +59,10 @@ class AdminUserControllerTest {
     @Test
     void shouldUpdateUserWithoutChangingPasswordWhenPasswordIsMissing() throws Exception {
         UserRepository userRepository = mock(UserRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
         PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
-                new AdminUserController(userRepository, passwordEncoder)
+                new AdminUserController(userRepository, reservationRepository, passwordEncoder)
         ).build();
         UUID userId = UUID.fromString("55555555-5555-5555-5555-555555555555");
 
@@ -73,6 +77,7 @@ class AdminUserControllerTest {
         savedUser.setIsAdmin(true);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
+        when(userRepository.existsByEmailAndIdNot("updated@example.com", userId)).thenReturn(false);
         when(userRepository.save(existingUser)).thenReturn(savedUser);
 
         mockMvc.perform(put("/api/admin/users/{id}", userId)
@@ -90,20 +95,63 @@ class AdminUserControllerTest {
     @Test
     void shouldDeleteUser() throws Exception {
         UserRepository userRepository = mock(UserRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
         PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
-                new AdminUserController(userRepository, passwordEncoder)
+                new AdminUserController(userRepository, reservationRepository, passwordEncoder)
         ).build();
         UUID userId = UUID.fromString("66666666-6666-6666-6666-666666666666");
 
         User existingUser = createUser();
         existingUser.setId(userId);
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
+        when(reservationRepository.existsByUser_Id(userId)).thenReturn(false);
 
         mockMvc.perform(delete("/api/admin/users/{id}", userId))
                 .andExpect(status().isNoContent());
 
         verify(userRepository).delete(existingUser);
+    }
+
+    @Test
+    void shouldRejectCreatingUserWithTakenEmail() throws Exception {
+        UserRepository userRepository = mock(UserRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminUserController(userRepository, reservationRepository, passwordEncoder)
+        ).build();
+
+        when(userRepository.existsByEmail("admin@example.com")).thenReturn(true);
+
+        mockMvc.perform(post("/api/admin/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(userPayload("admin@example.com", "password123", true)))
+                .andExpect(status().isConflict());
+
+        verify(userRepository, never()).save(any(User.class));
+        verify(passwordEncoder, never()).encode(any(String.class));
+    }
+
+    @Test
+    void shouldRejectDeletingUserWithReservations() throws Exception {
+        UserRepository userRepository = mock(UserRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminUserController(userRepository, reservationRepository, passwordEncoder)
+        ).build();
+        UUID userId = UUID.fromString("88888888-8888-8888-8888-888888888888");
+
+        User existingUser = createUser();
+        existingUser.setId(userId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
+        when(reservationRepository.existsByUser_Id(userId)).thenReturn(true);
+
+        mockMvc.perform(delete("/api/admin/users/{id}", userId))
+                .andExpect(status().isConflict());
+
+        verify(userRepository, never()).delete(existingUser);
     }
 
     private User createUser() {

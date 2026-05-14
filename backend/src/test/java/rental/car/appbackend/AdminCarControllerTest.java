@@ -6,12 +6,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.repository.CarRepository;
+import rental.car.appbackend.repository.ReservationRepository;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -25,7 +27,10 @@ class AdminCarControllerTest {
     @Test
     void shouldCreateCar() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AdminCarController(carRepository)).build();
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
 
         Car savedCar = createCar();
         savedCar.setId(UUID.fromString("11111111-1111-1111-1111-111111111111"));
@@ -47,7 +52,10 @@ class AdminCarControllerTest {
     @Test
     void shouldUpdateCar() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AdminCarController(carRepository)).build();
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
         UUID carId = UUID.fromString("22222222-2222-2222-2222-222222222222");
 
         Car existingCar = createCar();
@@ -75,17 +83,41 @@ class AdminCarControllerTest {
     @Test
     void shouldDeleteCar() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AdminCarController(carRepository)).build();
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
         UUID carId = UUID.fromString("33333333-3333-3333-3333-333333333333");
 
         Car existingCar = createCar();
         existingCar.setId(carId);
         when(carRepository.findById(carId)).thenReturn(Optional.of(existingCar));
+        when(reservationRepository.existsByCar_Id(carId)).thenReturn(false);
 
         mockMvc.perform(delete("/api/admin/cars/{id}", carId))
                 .andExpect(status().isNoContent());
 
         verify(carRepository).delete(existingCar);
+    }
+
+    @Test
+    void shouldRejectDeletingCarWithReservations() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
+        UUID carId = UUID.fromString("77777777-7777-7777-7777-777777777777");
+
+        Car existingCar = createCar();
+        existingCar.setId(carId);
+        when(carRepository.findById(carId)).thenReturn(Optional.of(existingCar));
+        when(reservationRepository.existsByCar_Id(carId)).thenReturn(true);
+
+        mockMvc.perform(delete("/api/admin/cars/{id}", carId))
+                .andExpect(status().isConflict());
+
+        verify(carRepository, never()).delete(existingCar);
     }
 
     private Car createCar() {
