@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../services/ApiService";
-import type { Car } from "../../services/Car";
+import type { Car } from "../../services/Types";
 import { useLocation } from "react-router-dom";
 
 interface SearchState {

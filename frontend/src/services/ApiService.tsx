@@ -1,8 +1,8 @@
 import axios from "axios";
-import type { Car } from "./Car";
-import type { UserRegisterRequest } from "./UserRegisterRequest";
-import type { UserRegisterResponse } from "./UserRegisterResponse";
-import type { LoginRequest, LoginResponse } from "./LoginRequest";
+import type { AdminCar, Car } from "./Types";
+import type { UserRegisterRequest } from "./Types";
+import type { UserRegisterResponse } from "./Types";
+import type { LoginRequest, LoginResponse } from "./Types";
 
 export default class ApiService {
   static BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
@@ -12,6 +12,14 @@ export default class ApiService {
   }
   static getToken() {
     return localStorage.getItem("token");
+  }
+
+  static saveIsAdmin(isAdmin: boolean): void {
+    localStorage.setItem("isAdmin", String(isAdmin));
+  }
+
+  static isAdmin(): boolean {
+    return localStorage.getItem("isAdmin") === "true";
   }
 
   static getHeader(): Record<string, string> {
@@ -56,21 +64,57 @@ export default class ApiService {
     return response.data;
   }
 
-  static async loginUser(
-    loginData: LoginRequest,
-  ): Promise<LoginResponse> {
+  static async loginUser(loginData: LoginRequest): Promise<LoginResponse> {
     const response = await axios.post<LoginResponse>(
       `${this.BASE_URL}/users/login`,
       loginData,
       {
         headers: this.getHeader(),
-      }
+      },
     );
 
     // Save token if present in response
     if (response.data.token) {
       this.saveToken(response.data.token);
     }
+
+    return response.data;
+  }
+
+  static async getAllCarsForAdmin(): Promise<AdminCar[]> {
+    const resp = await axios.get<AdminCar[]>(`${this.BASE_URL}/cars/admin`, {
+      headers: this.getHeader(),
+    });
+
+    return resp.data;
+  }
+
+  static async deleteCar(id: string): Promise<void> {
+    await axios.delete(`${this.BASE_URL}/cars/${id}`, {
+      headers: this.getHeader(),
+    });
+  }
+
+  static async getCarById(id: string): Promise<Car> {
+    const response = await axios.get<Car>(`${this.BASE_URL}/cars/${id}`, {
+      headers: this.getHeader(),
+    });
+
+    return response.data;
+  }
+
+  static async createCar(car: Omit<Car, "id">): Promise<Car> {
+    const response = await axios.post<Car>(`${this.BASE_URL}/cars`, car, {
+      headers: this.getHeader(),
+    });
+
+    return response.data;
+  }
+
+  static async updateCar(id: string, car: Omit<Car, "id">): Promise<Car> {
+    const response = await axios.put<Car>(`${this.BASE_URL}/cars/${id}`, car, {
+      headers: this.getHeader(),
+    });
 
     return response.data;
   }

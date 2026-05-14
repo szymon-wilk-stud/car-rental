@@ -1,12 +1,26 @@
 package rental.car.appbackend.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import rental.car.appbackend.model.Reservation;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
     boolean existsByCar_Id(UUID carId);
 
     boolean existsByUser_Id(UUID userId);
+    @Query("""
+    SELECT COUNT(r) > 0
+    FROM Reservation r
+    WHERE r.car.id = :carId
+      AND r.startTimestamp <= :now
+      AND r.endTimestamp >= :now
+""")
+    boolean isCarCurrentlyReserved(
+        @Param("carId") UUID carId,
+        @Param("now") OffsetDateTime now
+    );
 }

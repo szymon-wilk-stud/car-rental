@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
-import type { LoginResponse } from "../services/LoginRequest";
+import type { LoginResponse } from "../services/Types";
+import ApiService from "../services/ApiService";
 
 type UserContextType = {
   user: LoginResponse | null;
@@ -33,12 +34,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (authData.token) {
       localStorage.setItem("token", authData.token);
     }
+
+    ApiService.saveIsAdmin(authData.isAdmin);
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    localStorage.removeItem("isAdmin");
   };
 
   return (

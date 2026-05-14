@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useUser } from "../../context/UserContext";
 import ApiService from "../../services/ApiService";
 import "./Auth.css";
-import type { LoginRequest, LoginResponse } from "../../services/LoginRequest";
+import type { LoginRequest, LoginResponse } from "../../services/Types";
 
 /**
  * BACKEND REQUIRED: POST /api/users/login
@@ -63,7 +63,10 @@ function LoginPage(): React.JSX.Element {
 
     const newErrors: FormErrors = {};
     Object.keys(formData).forEach((key) => {
-      const error = validateField(key as keyof FormData, formData[key as keyof FormData]);
+      const error = validateField(
+        key as keyof FormData,
+        formData[key as keyof FormData],
+      );
       if (error) newErrors[key as keyof FormErrors] = error;
     });
 
@@ -98,7 +101,9 @@ function LoginPage(): React.JSX.Element {
       } else if (apiError.response?.status === 400) {
         setErrors({ email: "Wypełnij wszystkie wymagane pola." });
       } else {
-        setErrors({ email: "Wystąpił błąd podczas logowania. Spróbuj ponownie." });
+        setErrors({
+          email: "Wystąpił błąd podczas logowania. Spróbuj ponownie.",
+        });
       }
     } finally {
       setIsLoading(false);
