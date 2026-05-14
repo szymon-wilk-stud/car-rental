@@ -1,6 +1,7 @@
 package rental.car.appbackend;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -17,12 +18,36 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class AdminCarControllerTest {
+
+    @Test
+    void shouldReturnCarsWithCurrentAvailability() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
+
+        Car car = createCar();
+        car.setId(UUID.fromString("99999999-9999-9999-9999-999999999999"));
+
+        when(carRepository.findAll(any(Sort.class))).thenReturn(java.util.List.of(car));
+        when(reservationRepository.isCarCurrentlyReserved(any(UUID.class), any())).thenReturn(true);
+
+        mockMvc.perform(get("/api/admin/cars"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("99999999-9999-9999-9999-999999999999"))
+                .andExpect(jsonPath("$[0].make").value("BMW"))
+                .andExpect(jsonPath("$[0].available").value(false));
+
+        verify(carRepository).findAll(Sort.by(Sort.Direction.ASC, "make"));
+    }
 
     @Test
     void shouldCreateCar() throws Exception {

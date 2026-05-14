@@ -5,7 +5,6 @@ import rental.car.appbackend.repository.CarRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.MockMvc;
-import rental.car.appbackend.repository.ReservationRepository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -24,8 +23,7 @@ class CarControllerTest {
     @Test
     void shouldReturnAllCarsWhenTimeRangeIsMissing() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        ReservationRepository reservationRepository=mock(ReservationRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository,reservationRepository)).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository)).build();
 
         Car car = new Car();
         car.setMake("Tesla");
@@ -44,8 +42,7 @@ class CarControllerTest {
     @Test
     void shouldReturnOnlyAvailableCarsForProvidedTimeRange() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        ReservationRepository reservationRepository=mock(ReservationRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository,reservationRepository)).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository)).build();
 
         Car car = new Car();
         car.setMake("Toyota");
@@ -70,8 +67,7 @@ class CarControllerTest {
     @Test
     void shouldRejectInvalidTimeRange() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        ReservationRepository reservationRepository=mock(ReservationRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository,reservationRepository)).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository)).build();
 
         mockMvc.perform(get("/api/cars")
                         .param("startTimestamp", "2026-04-22T10:00:00Z")

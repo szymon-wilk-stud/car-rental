@@ -1,6 +1,7 @@
 package rental.car.appbackend;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,10 +14,12 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import rental.car.appbackend.dto.AdminCarRequest;
+import rental.car.appbackend.dto.CarAdminResponse;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.repository.CarRepository;
 import rental.car.appbackend.repository.ReservationRepository;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,28 +36,32 @@ public class AdminCarController {
     }
 
     @GetMapping
-    public List<Car> getCars() {
-        return carRepository.findAll();
+    public List<CarAdminResponse> getCars() {
+        OffsetDateTime now = OffsetDateTime.now();
+
+        return carRepository.findAll(Sort.by(Sort.Direction.ASC, "make")).stream()
+                .map(car -> toResponse(car, now))
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public Car getCar(@PathVariable UUID id) {
-        return findCar(id);
+    public CarAdminResponse getCar(@PathVariable UUID id) {
+        return toResponse(findCar(id), OffsetDateTime.now());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Car createCar(@Valid @RequestBody AdminCarRequest request) {
+    public CarAdminResponse createCar(@Valid @RequestBody AdminCarRequest request) {
         Car car = new Car();
         applyRequest(car, request);
-        return carRepository.save(car);
+        return toResponse(carRepository.save(car), OffsetDateTime.now());
     }
 
     @PutMapping("/{id}")
-    public Car updateCar(@PathVariable UUID id, @Valid @RequestBody AdminCarRequest request) {
+    public CarAdminResponse updateCar(@PathVariable UUID id, @Valid @RequestBody AdminCarRequest request) {
         Car car = findCar(id);
         applyRequest(car, request);
-        return carRepository.save(car);
+        return toResponse(carRepository.save(car), OffsetDateTime.now());
     }
 
     @DeleteMapping("/{id}")
@@ -86,5 +93,20 @@ public class AdminCarController {
         car.setFuelType(request.fuelType());
         car.setPrice(request.price());
         car.setImageUrl(request.imageUrl());
+    }
+
+    private CarAdminResponse toResponse(Car car, OffsetDateTime now) {
+        return new CarAdminResponse(
+                car.getId(),
+                car.getMake(),
+                car.getModel(),
+                car.getPrice(),
+                car.getFuelType(),
+                car.getGearbox(),
+                car.getSeats(),
+                car.getLicensePlate(),
+                car.getImageUrl(),
+                !reservationRepository.isCarCurrentlyReserved(car.getId(), now)
+        );
     }
 }
