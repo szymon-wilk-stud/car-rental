@@ -1,0 +1,118 @@
+package rental.car.appbackend;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import rental.car.appbackend.model.Car;
+import rental.car.appbackend.repository.CarRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class AdminCarControllerTest {
+
+    @Test
+    void shouldCreateCar() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AdminCarController(carRepository)).build();
+
+        Car savedCar = createCar();
+        savedCar.setId(UUID.fromString("11111111-1111-1111-1111-111111111111"));
+
+        when(carRepository.save(any(Car.class))).thenReturn(savedCar);
+
+        mockMvc.perform(post("/api/admin/cars")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(carPayload("WA12345", "BMW", "X5")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value("11111111-1111-1111-1111-111111111111"))
+                .andExpect(jsonPath("$.licensePlate").value("WA12345"))
+                .andExpect(jsonPath("$.make").value("BMW"))
+                .andExpect(jsonPath("$.model").value("X5"));
+
+        verify(carRepository).save(any(Car.class));
+    }
+
+    @Test
+    void shouldUpdateCar() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AdminCarController(carRepository)).build();
+        UUID carId = UUID.fromString("22222222-2222-2222-2222-222222222222");
+
+        Car existingCar = createCar();
+        existingCar.setId(carId);
+
+        Car savedCar = createCar();
+        savedCar.setId(carId);
+        savedCar.setMake("Audi");
+        savedCar.setModel("A4");
+
+        when(carRepository.findById(carId)).thenReturn(Optional.of(existingCar));
+        when(carRepository.save(existingCar)).thenReturn(savedCar);
+
+        mockMvc.perform(put("/api/admin/cars/{id}", carId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(carPayload("WA12345", "Audi", "A4")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.make").value("Audi"))
+                .andExpect(jsonPath("$.model").value("A4"));
+
+        verify(carRepository).findById(carId);
+        verify(carRepository).save(existingCar);
+    }
+
+    @Test
+    void shouldDeleteCar() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AdminCarController(carRepository)).build();
+        UUID carId = UUID.fromString("33333333-3333-3333-3333-333333333333");
+
+        Car existingCar = createCar();
+        existingCar.setId(carId);
+        when(carRepository.findById(carId)).thenReturn(Optional.of(existingCar));
+
+        mockMvc.perform(delete("/api/admin/cars/{id}", carId))
+                .andExpect(status().isNoContent());
+
+        verify(carRepository).delete(existingCar);
+    }
+
+    private Car createCar() {
+        Car car = new Car();
+        car.setLicensePlate("WA12345");
+        car.setMake("BMW");
+        car.setModel("X5");
+        car.setGearbox("Auto");
+        car.setSeats(5);
+        car.setFuelType("Diesel");
+        car.setPrice(400L);
+        car.setImageUrl("https://example.com/car.jpg");
+        return car;
+    }
+
+    private String carPayload(String licensePlate, String make, String model) {
+        return """
+                {
+                  "licensePlate": "%s",
+                  "make": "%s",
+                  "model": "%s",
+                  "gearbox": "Auto",
+                  "seats": 5,
+                  "fuelType": "Diesel",
+                  "price": 400,
+                  "imageUrl": "https://example.com/car.jpg"
+                }
+                """.formatted(licensePlate, make, model);
+    }
+}
