@@ -13,8 +13,8 @@ function AdminCarFormPage(): React.JSX.Element {
     make: "",
     model: "",
     price: 0,
-    fuelType: "Benzyna",
-    gearbox: "Manualna",
+    fuelType: "Petrol",
+    gearbox: "Manual",
     seats: 5,
     licensePlate: "",
     imageUrl: "",
@@ -178,10 +178,10 @@ function AdminCarFormPage(): React.JSX.Element {
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="Benzyna">Benzyna</option>
+                  <option value="Petrol">Petrol</option>
                   <option value="Diesel">Diesel</option>
-                  <option value="Hybryda">Hybryda</option>
-                  <option value="Elektryczny">Elektryczny</option>
+                  <option value="Hybrid">Hybrid</option>
+                  <option value="Electric">Electric</option>
                 </select>
               </div>
 
@@ -197,8 +197,8 @@ function AdminCarFormPage(): React.JSX.Element {
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="Manualna">Manualna</option>
-                  <option value="Automatyczna">Automatyczna</option>
+                  <option value="Manual">Manual</option>
+                  <option value="Auto">Auto</option>
                 </select>
               </div>
 

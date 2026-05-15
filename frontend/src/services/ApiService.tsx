@@ -82,7 +82,7 @@ export default class ApiService {
   }
 
   static async getAllCarsForAdmin(): Promise<AdminCar[]> {
-    const resp = await axios.get<AdminCar[]>(`${this.BASE_URL}/cars/admin`, {
+    const resp = await axios.get<AdminCar[]>(`${this.BASE_URL}/admin/cars`, {
       headers: this.getHeader(),
     });
 
@@ -90,31 +90,42 @@ export default class ApiService {
   }
 
   static async deleteCar(id: string): Promise<void> {
-    await axios.delete(`${this.BASE_URL}/cars/${id}`, {
+    await axios.delete(`${this.BASE_URL}/admin/cars/${id}`, {
       headers: this.getHeader(),
     });
   }
 
-  static async getCarById(id: string): Promise<Car> {
-    const response = await axios.get<Car>(`${this.BASE_URL}/cars/${id}`, {
-      headers: this.getHeader(),
-    });
+  static async getCarById(id: string): Promise<AdminCar> {
+    const response = await axios.get<AdminCar>(
+      `${this.BASE_URL}/admin/cars/${id}`,
+      {
+        headers: this.getHeader(),
+      },
+    );
 
     return response.data;
   }
 
-  static async createCar(car: Omit<Car, "id">): Promise<Car> {
-    const response = await axios.post<Car>(`${this.BASE_URL}/cars`, car, {
-      headers: this.getHeader(),
-    });
+  static async createCar(car: Omit<Car, "id">): Promise<AdminCar> {
+    const response = await axios.post<AdminCar>(
+      `${this.BASE_URL}/admin/cars`,
+      car,
+      {
+        headers: this.getHeader(),
+      },
+    );
 
     return response.data;
   }
 
-  static async updateCar(id: string, car: Omit<Car, "id">): Promise<Car> {
-    const response = await axios.put<Car>(`${this.BASE_URL}/cars/${id}`, car, {
-      headers: this.getHeader(),
-    });
+  static async updateCar(id: string, car: Omit<Car, "id">): Promise<AdminCar> {
+    const response = await axios.put<AdminCar>(
+      `${this.BASE_URL}/admin/cars/${id}`,
+      car,
+      {
+        headers: this.getHeader(),
+      },
+    );
 
     return response.data;
   }
