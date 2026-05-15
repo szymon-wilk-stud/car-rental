@@ -6,6 +6,7 @@ import Header from "./components/common/Header";
 import HomePage from "./components/home/HomePage";
 import AboutPage from "./components/about/AboutPage";
 import SearchPage from "./components/search/SearchPage";
+import ReservationSummaryPage from "./components/reservation/ReservationSummaryPage";
 import RegisterPage from "./components/auth/RegisterPage";
 import LoginPage from "./components/auth/LoginPage";
 import { AdminRoute } from "./services/Guard";
@@ -22,6 +23,10 @@ function App(): React.JSX.Element {
           <Route path="/home" element={<HomePage />}></Route>
           <Route path="/about" element={<AboutPage />}></Route>
           <Route path="/search" element={<SearchPage />}></Route>
+          <Route
+            path="/reservation-summary"
+            element={<ReservationSummaryPage />}
+          ></Route>
           <Route path="/register" element={<RegisterPage />}></Route>
           <Route path="/login" element={<LoginPage />}></Route>
 

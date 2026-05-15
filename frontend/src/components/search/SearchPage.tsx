@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../services/ApiService";
 import type { Car } from "../../services/Types";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface SearchState {
   startTimestamp?: string;
@@ -11,6 +11,7 @@ interface SearchState {
 
 function SearchPage(): React.JSX.Element {
   const location = useLocation();
+  const navigate = useNavigate();
   const state = (location.state as SearchState) || {};
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
@@ -283,7 +284,18 @@ function SearchPage(): React.JSX.Element {
                     Paliwo: {car.fuelType} • Skrzynia: {car.gearbox} • Miejsca:{" "}
                     {car.seats}
                   </p>
-                  <button className="btn btn-primary mt-auto">
+                  <button
+                    className="btn btn-primary mt-auto"
+                    onClick={() =>
+                      navigate("/reservation-summary", {
+                        state: {
+                          car,
+                          startTimestamp: state.startTimestamp,
+                          endTimestamp: state.endTimestamp,
+                        },
+                      })
+                    }
+                  >
                     Wypożycz teraz
                   </button>
                 </div>
