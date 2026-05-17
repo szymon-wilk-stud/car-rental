@@ -12,6 +12,8 @@ import LoginPage from "./components/auth/LoginPage";
 import { AdminRoute } from "./services/Guard";
 import AdminLayout from "./components/admin/AdminLayout";
 import FleetPage from "./components/admin/FleetPage";
+import AdminReservationsPage from "./components/admin/AdminReservationsPage";
+import AdminCustomersPage from "./components/admin/AdminCustomersPage";
 import AdminCarFormPage from "./components/admin/AdminCarFormPage";
 
 function App(): React.JSX.Element {
@@ -37,6 +39,19 @@ function App(): React.JSX.Element {
           >
             <Route index element={<Navigate to="fleet" replace />} />
             <Route path="fleet" element={<FleetPage />} />
+            <Route path="reservations" element={<AdminReservationsPage />} />
+            <Route path="customers" element={<AdminCustomersPage />} />
+            <Route
+              path="reports"
+              element={
+                <div className="py-4">
+                  <h4>Zgłoszenia</h4>
+                  <p className="text-muted">
+                    Sekcja zgłoszeń jest w przygotowaniu.
+                  </p>
+                </div>
+              }
+            />
             <Route path="fleet/new" element={<AdminCarFormPage />} />
             <Route path="fleet/edit/:id" element={<AdminCarFormPage />} />
           </Route>

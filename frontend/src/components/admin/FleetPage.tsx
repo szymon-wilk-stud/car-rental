@@ -73,14 +73,14 @@ function FleetPage(): React.JSX.Element {
           <table className="table align-middle mb-0">
             <thead className="table-light">
               <tr>
-                <th className="ps-4 py-3">POJAZD</th>
-                <th>PALIWO</th>
-                <th>SKRZYNIA</th>
-                <th>MIEJSCA</th>
-                <th>CENA/DZIEŃ</th>
-                <th>TABLICA</th>
-                <th>STATUS</th>
-                <th>AKCJE</th>
+                <th className="ps-4 py-3 align-middle">POJAZD</th>
+                <th className="align-middle">PALIWO</th>
+                <th className="align-middle">SKRZYNIA</th>
+                <th className="align-middle">MIEJSCA</th>
+                <th className="align-middle">CENA/DZIEŃ</th>
+                <th className="align-middle">TABLICA</th>
+                <th className="align-middle">STATUS</th>
+                <th className="align-middle">AKCJE</th>
               </tr>
             </thead>
 

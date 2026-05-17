@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { AdminCar, Car } from "./Types";
+import type { AdminCar, AdminCustomer, AdminReservation, Car } from "./Types";
 import type { UserRegisterRequest } from "./Types";
 import type { UserRegisterResponse } from "./Types";
 import type { LoginRequest, LoginResponse } from "./Types";
@@ -83,6 +83,28 @@ export default class ApiService {
 
   static async getAllCarsForAdmin(): Promise<AdminCar[]> {
     const resp = await axios.get<AdminCar[]>(`${this.BASE_URL}/admin/cars`, {
+      headers: this.getHeader(),
+    });
+
+    return resp.data;
+  }
+
+  static async getAllUsersForAdmin(): Promise<AdminCustomer[]> {
+    const resp = await axios.get<AdminCustomer[]>(`${this.BASE_URL}/admin/users`, {
+      headers: this.getHeader(),
+    });
+
+    return resp.data;
+  }
+
+  static async deleteUser(id: string): Promise<void> {
+    await axios.delete(`${this.BASE_URL}/admin/users/${id}`, {
+      headers: this.getHeader(),
+    });
+  }
+
+  static async getAllReservationsForAdmin(): Promise<AdminReservation[]> {
+    const resp = await axios.get<AdminReservation[]>(`${this.BASE_URL}/admin/reservations`, {
       headers: this.getHeader(),
     });
 
