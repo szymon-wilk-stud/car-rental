@@ -12,6 +12,27 @@ export type Car ={
 export type AdminCar = Car & {
   available: boolean;
 };
+export type AdminReservation = {
+  id: string;
+  car: string;
+  customer: string;
+  startTimestamp: string;
+  endTimestamp: string;
+  totalPrice: number;
+  paid: boolean;
+  status: string;
+};
+
+export type AdminCustomer = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  dateOfBirth?: string;
+  drivingLicense?: boolean;
+  isAdmin?: boolean;
+  hasActiveRental?: boolean;
+};
 export type LoginRequest = {
   email: string;
   password: string;
