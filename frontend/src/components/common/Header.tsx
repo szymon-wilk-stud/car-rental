@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaCarSide, FaUser } from "react-icons/fa";
 import "./Header.css";
 import { useUser } from "../../context/UserContext";
@@ -6,6 +6,8 @@ import ApiService from "../../services/ApiService";
 
 function Header(): React.JSX.Element {
   const { user, isLoggedIn, logout } = useUser();
+  const location = useLocation();
+  const isLoginPage = location.pathname === "/login";
   const isAdmin = ApiService.isAdmin();
 
   return (
@@ -88,9 +90,15 @@ function Header(): React.JSX.Element {
               </>
             ) : (
               <>
-                <Link to="/login" className="btn btn-custom">
-                  Zaloguj się
-                </Link>
+                {!isLoginPage && (
+                  <Link
+                    to="/login"
+                    state={{ from: location }}
+                    className="btn btn-custom"
+                  >
+                    Zaloguj się
+                  </Link>
+                )}
                 <Link to="/register" className="btn btn-outline-primary">
                   Zarejestruj się
                 </Link>

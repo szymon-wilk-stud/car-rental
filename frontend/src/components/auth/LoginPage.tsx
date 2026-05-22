@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUser } from "../../context/UserContext";
 import ApiService from "../../services/ApiService";
 import "./Auth.css";
@@ -24,6 +24,9 @@ type FormErrors = {
 
 function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const redirectPath = state?.from?.pathname || "/home";
+  const redirectState = state?.from?.state;
   const { login } = useUser();
   const [formData, setFormData] = useState<FormData>({
     email: "",
@@ -87,7 +90,10 @@ function LoginPage(): React.JSX.Element {
       console.log("Login response:", userData);
       login(userData);
       console.log("Login successful:", userData);
-      navigate("/home");
+      navigate(redirectPath, {
+        replace: true,
+        state: redirectState,
+      });
     } catch (error: unknown) {
       const apiError = error as {
         response?: { status?: number };

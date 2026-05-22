@@ -9,12 +9,13 @@ import SearchPage from "./components/search/SearchPage";
 import ReservationSummaryPage from "./components/reservation/ReservationSummaryPage";
 import RegisterPage from "./components/auth/RegisterPage";
 import LoginPage from "./components/auth/LoginPage";
-import { AdminRoute } from "./services/Guard";
+import { AdminRoute, CustomerRoute } from "./services/Guard";
 import AdminLayout from "./components/admin/AdminLayout";
 import FleetPage from "./components/admin/FleetPage";
 import AdminReservationsPage from "./components/admin/AdminReservationsPage";
 import AdminCustomersPage from "./components/admin/AdminCustomersPage";
 import AdminCarFormPage from "./components/admin/AdminCarFormPage";
+import PaymentPage from "./components/reservation/PaymentPage";
 
 function App(): React.JSX.Element {
   return (
@@ -29,8 +30,15 @@ function App(): React.JSX.Element {
             path="/reservation-summary"
             element={<ReservationSummaryPage />}
           ></Route>
+
           <Route path="/register" element={<RegisterPage />}></Route>
           <Route path="/login" element={<LoginPage />}></Route>
+
+          {/* CUSTOMER ROUTES */}
+          <Route
+            path="/payment"
+            element={<CustomerRoute element={<PaymentPage />} />}
+          ></Route>
 
           {/* ADMIN ROUTES */}
           <Route
