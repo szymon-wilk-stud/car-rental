@@ -16,7 +16,6 @@ export type AdminReservation = {
   id: string;
   car: string;
   customer: string;
-  email: string;
   startTimestamp: string;
   endTimestamp: string;
   totalPrice: number;
