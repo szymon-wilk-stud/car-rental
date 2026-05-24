@@ -25,4 +25,18 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
         @Param("carId") UUID carId,
         @Param("now") OffsetDateTime now
     );
+
+    @Query("""
+            SELECT COUNT(r) > 0
+            FROM Reservation r
+            WHERE r.car.id = :carId
+              AND r.status <> 'CANCELLED'
+              AND r.startTimestamp < :endTimestamp
+              AND r.endTimestamp > :startTimestamp
+            """)
+    boolean hasOverlappingReservation(
+        @Param("carId") UUID carId,
+        @Param("startTimestamp") OffsetDateTime startTimestamp,
+        @Param("endTimestamp") OffsetDateTime endTimestamp
+    );
 }
