@@ -34,4 +34,9 @@ public class Reservation {
 
     @Column(name = "total_price")
     private Long totalPrice;
+
+    @Column(name = "payment_confirmed")
+    private Boolean paymentConfirmed;
+
+   
 }
