@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.repository.CarRepository;
+import rental.car.appbackend.repository.ReservationRepository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -20,9 +22,11 @@ import java.util.UUID;
 public class CarController {
 
     private final CarRepository carRepository;
+    private final ReservationRepository reservationRepository;
 
-    public CarController(CarRepository carRepository) {
+    public CarController(CarRepository carRepository, ReservationRepository reservationRepository) {
         this.carRepository = carRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     @GetMapping
@@ -55,5 +59,18 @@ public class CarController {
     public Car getCarById(@PathVariable UUID id) {
         return carRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Car not found"));
+    }
+
+    @GetMapping("/{id}/availability")
+    public Map<String, Boolean> checkCarAvailability(
+            @PathVariable UUID id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime startTimestamp,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime endTimestamp
+    ) {
+        if (!startTimestamp.isBefore(endTimestamp)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "startTimestamp must be before endTimestamp");
+        }
+        boolean available = !reservationRepository.hasOverlappingReservation(id, startTimestamp, endTimestamp);
+        return Map.of("available", available);
     }
 }

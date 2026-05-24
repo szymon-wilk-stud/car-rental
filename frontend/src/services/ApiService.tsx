@@ -155,6 +155,21 @@ export default class ApiService {
 
     return response.data;
   }
+  static async checkCarAvailability(
+    carId: string,
+    startTimestamp: string,
+    endTimestamp: string,
+  ): Promise<boolean> {
+    const response = await axios.get<{ available: boolean }>(
+      `${this.BASE_URL}/cars/${carId}/availability`,
+      {
+        headers: this.getHeader(),
+        params: { startTimestamp, endTimestamp },
+      },
+    );
+    return response.data.available;
+  }
+
   static async createPayment(payment: PaymentRequest): Promise<string> {
     const response = await axios.post<string>(
       `${this.BASE_URL}/payment`,
