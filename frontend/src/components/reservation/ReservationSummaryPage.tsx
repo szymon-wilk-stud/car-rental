@@ -50,15 +50,20 @@ function ReservationSummaryPage(): React.JSX.Element {
   const { car } = state;
 
   const handleProceedToPayment = () => {
-    // Logic for proceeding to payment would go here
-    alert("Przekierowanie do płatności...");
+    navigate("/payment", {
+      state: {
+        price: totalPrice,
+      },
+    });
   };
 
   const formatDateTimeLocal = (isoString: string) => {
     if (!isoString) return "";
     const date = new Date(isoString);
     const tzoffset = date.getTimezoneOffset() * 60000;
-    const localISOTime = new Date(date.getTime() - tzoffset).toISOString().slice(0, 16);
+    const localISOTime = new Date(date.getTime() - tzoffset)
+      .toISOString()
+      .slice(0, 16);
     return localISOTime;
   };
 
@@ -105,7 +110,9 @@ function ReservationSummaryPage(): React.JSX.Element {
                 className="form-control"
                 id="startTimestamp"
                 value={formatDateTimeLocal(startTimestamp)}
-                onChange={(e) => setStartTimestamp(new Date(e.target.value).toISOString())}
+                onChange={(e) =>
+                  setStartTimestamp(new Date(e.target.value).toISOString())
+                }
               />
             </div>
             <div className="mb-3">
@@ -117,7 +124,9 @@ function ReservationSummaryPage(): React.JSX.Element {
                 className="form-control"
                 id="endTimestamp"
                 value={formatDateTimeLocal(endTimestamp)}
-                onChange={(e) => setEndTimestamp(new Date(e.target.value).toISOString())}
+                onChange={(e) =>
+                  setEndTimestamp(new Date(e.target.value).toISOString())
+                }
               />
             </div>
             <hr />
