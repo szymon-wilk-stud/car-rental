@@ -17,7 +17,7 @@ public interface CarRepository extends JpaRepository<Car, UUID> {
                 SELECT 1
                 FROM reservations r
                 WHERE r.car_id = c.id
-                  AND r.status <> 'CANCELLED'
+                  AND r.status NOT IN ('CANCELLED', 'COMPLETED')
                   AND r.start_timestamp < :endTimestamp
                   AND r.end_timestamp > :startTimestamp
             )

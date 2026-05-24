@@ -7,17 +7,20 @@ import rental.car.appbackend.model.Reservation;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
+import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
     boolean existsByCar_Id(UUID carId);
 
     boolean existsByUser_Id(UUID userId);
 
+    List<Reservation> findByUser_Email(String email);
+
     @Query("""
             SELECT COUNT(r) > 0
             FROM Reservation r
             WHERE r.car.id = :carId
-              AND r.status <> 'CANCELLED'
+              AND r.status NOT IN ('CANCELLED', 'COMPLETED')
               AND r.startTimestamp <= :now
               AND r.endTimestamp >= :now
             """)
