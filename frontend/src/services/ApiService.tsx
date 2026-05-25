@@ -2,7 +2,7 @@ import axios from "axios";
 import type { AdminCar, AdminCustomer, AdminReservation, Car } from "./Types";
 import type { UserRegisterRequest } from "./Types";
 import type { UserRegisterResponse } from "./Types";
-import type { LoginRequest, LoginResponse } from "./Types";
+import type { LoginRequest, LoginResponse, PaymentRequest } from "./Types";
 
 export default class ApiService {
   static BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
@@ -20,6 +20,10 @@ export default class ApiService {
 
   static isAdmin(): boolean {
     return localStorage.getItem("isAdmin") === "true";
+  }
+  static isCustomer(): boolean {
+    const token = this.getToken();
+    return !!token && !this.isAdmin();
   }
 
   static getHeader(): Record<string, string> {
@@ -152,6 +156,32 @@ export default class ApiService {
     const response = await axios.put<AdminCar>(
       `${this.BASE_URL}/admin/cars/${id}`,
       car,
+      {
+        headers: this.getHeader(),
+      },
+    );
+
+    return response.data;
+  }
+  static async checkCarAvailability(
+    carId: string,
+    startTimestamp: string,
+    endTimestamp: string,
+  ): Promise<boolean> {
+    const response = await axios.get<{ available: boolean }>(
+      `${this.BASE_URL}/cars/${carId}/availability`,
+      {
+        headers: this.getHeader(),
+        params: { startTimestamp, endTimestamp },
+      },
+    );
+    return response.data.available;
+  }
+
+  static async createPayment(payment: PaymentRequest): Promise<string> {
+    const response = await axios.post<string>(
+      `${this.BASE_URL}/payment`,
+      payment,
       {
         headers: this.getHeader(),
       },

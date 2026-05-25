@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Car } from "../../services/Types";
+import ApiService from "../../services/ApiService";
 
 interface ReservationState {
   car: Car;
@@ -21,6 +22,7 @@ function ReservationSummaryPage(): React.JSX.Element {
       new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
   );
   const [totalPrice, setTotalPrice] = useState(0);
+  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!state?.car) {
@@ -43,6 +45,25 @@ function ReservationSummaryPage(): React.JSX.Element {
     }
   }, [startTimestamp, endTimestamp, state?.car]);
 
+  useEffect(() => {
+    if (!state?.car) return;
+    const start = new Date(startTimestamp);
+    const end = new Date(endTimestamp);
+    if (end <= start) {
+      setAvailabilityError(null);
+      return;
+    }
+    ApiService.checkCarAvailability(state.car.id, startTimestamp, endTimestamp)
+      .then((available) => {
+        setAvailabilityError(
+          available
+            ? null
+            : "Ten samochód nie jest dostępny w wybranym terminie. Zmień daty.",
+        );
+      })
+      .catch(() => setAvailabilityError(null));
+  }, [startTimestamp, endTimestamp, state?.car]);
+
   if (!state?.car) {
     return <div className="container mt-5">Błąd: Brak danych rezerwacji.</div>;
   }
@@ -50,15 +71,20 @@ function ReservationSummaryPage(): React.JSX.Element {
   const { car } = state;
 
   const handleProceedToPayment = () => {
-    // Logic for proceeding to payment would go here
-    alert("Przekierowanie do płatności...");
+    navigate("/payment", {
+      state: {
+        price: totalPrice,
+      },
+    });
   };
 
   const formatDateTimeLocal = (isoString: string) => {
     if (!isoString) return "";
     const date = new Date(isoString);
     const tzoffset = date.getTimezoneOffset() * 60000;
-    const localISOTime = new Date(date.getTime() - tzoffset).toISOString().slice(0, 16);
+    const localISOTime = new Date(date.getTime() - tzoffset)
+      .toISOString()
+      .slice(0, 16);
     return localISOTime;
   };
 
@@ -105,7 +131,9 @@ function ReservationSummaryPage(): React.JSX.Element {
                 className="form-control"
                 id="startTimestamp"
                 value={formatDateTimeLocal(startTimestamp)}
-                onChange={(e) => setStartTimestamp(new Date(e.target.value).toISOString())}
+                onChange={(e) =>
+                  setStartTimestamp(new Date(e.target.value).toISOString())
+                }
               />
             </div>
             <div className="mb-3">
@@ -117,10 +145,17 @@ function ReservationSummaryPage(): React.JSX.Element {
                 className="form-control"
                 id="endTimestamp"
                 value={formatDateTimeLocal(endTimestamp)}
-                onChange={(e) => setEndTimestamp(new Date(e.target.value).toISOString())}
+                onChange={(e) =>
+                  setEndTimestamp(new Date(e.target.value).toISOString())
+                }
               />
             </div>
             <hr />
+            {availabilityError && (
+              <div className="alert alert-danger" role="alert">
+                {availabilityError}
+              </div>
+            )}
             <div className="d-flex justify-content-between align-items-center mb-4">
               <h4 className="mb-0">Całkowity koszt:</h4>
               <h3 className="text-primary mb-0">${totalPrice}</h3>
@@ -128,7 +163,7 @@ function ReservationSummaryPage(): React.JSX.Element {
             <button
               className="btn btn-success btn-lg w-100 mb-3"
               onClick={handleProceedToPayment}
-              disabled={totalPrice <= 0}
+              disabled={totalPrice <= 0 || !!availabilityError}
             >
               Przejdź do płatności
             </button>

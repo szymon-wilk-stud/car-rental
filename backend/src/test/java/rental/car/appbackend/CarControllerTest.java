@@ -2,6 +2,7 @@ package rental.car.appbackend;
 
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.repository.CarRepository;
+import rental.car.appbackend.repository.ReservationRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,7 +24,8 @@ class CarControllerTest {
     @Test
     void shouldReturnAllCarsWhenTimeRangeIsMissing() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository)).build();
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository, reservationRepository)).build();
 
         Car car = new Car();
         car.setMake("Tesla");
@@ -42,7 +44,8 @@ class CarControllerTest {
     @Test
     void shouldReturnOnlyAvailableCarsForProvidedTimeRange() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository)).build();
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository, reservationRepository)).build();
 
         Car car = new Car();
         car.setMake("Toyota");
@@ -67,7 +70,8 @@ class CarControllerTest {
     @Test
     void shouldRejectInvalidTimeRange() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository)).build();
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CarController(carRepository, reservationRepository)).build();
 
         mockMvc.perform(get("/api/cars")
                         .param("startTimestamp", "2026-04-22T10:00:00Z")

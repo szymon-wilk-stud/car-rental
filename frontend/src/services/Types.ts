@@ -68,3 +68,7 @@ export type UserRegisterResponse = {
   drivingLicense: boolean;
   isAdmin: boolean;
 };
+export type PaymentRequest={
+  amount:number;
+  stripeToken:string
+};

@@ -1,0 +1,99 @@
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  CardElement,
+  useStripe,
+  useElements,
+} from "@stripe/react-stripe-js";
+
+import ApiService from "../../services/ApiService";
+import type { PaymentRequest } from "../../services/Types";
+import { useLocation } from "react-router-dom";
+import { useState } from "react";
+
+const stripePromise = loadStripe(import.meta.env.VITE_PUBLISHABLE_KEY);
+
+interface PriceState {
+  price: number;
+}
+
+function CheckoutForm(): React.JSX.Element {
+  const location = useLocation();
+  const stripe = useStripe();
+  const elements = useElements();
+  const state = location.state as PriceState | null;
+  const [loading, setLoading] = useState(false);
+
+  if (!state) {
+    return <div className="container mt-5">Brak danych płatności</div>;
+  }
+
+  const handlePayment = async () => {
+    console.log(import.meta.env.VITE_PUBLISHABLE_KEY);
+    if (!stripe || !elements) return;
+    setLoading(true);
+
+    const cardElement = elements.getElement(CardElement);
+
+    if (!cardElement) {
+      setLoading(false);
+      return;
+    }
+
+    const tokenResult = await stripe.createToken(cardElement);
+
+    if (tokenResult.error) {
+      console.error(tokenResult.error.message);
+      alert("Błąd płatności");
+      setLoading(false);
+      return;
+    }
+
+    const payment: PaymentRequest = {
+      amount: state.price * 100,
+      stripeToken: tokenResult.token.id,
+    };
+
+    try {
+      const response = await ApiService.createPayment(payment);
+
+      console.log(response);
+
+      alert("Płatność zakończona sukcesem");
+    } catch (error) {
+      console.error(error);
+      alert("Błąd backendu");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="container mt-5">
+      <h2>Płatność</h2>
+      <h3>Do zapłaty: {state.price} zł</h3>
+
+      <div className="mb-3 p-3 border rounded">
+        <CardElement />
+      </div>
+
+      <button
+        className="btn btn-primary mb-5"
+        onClick={handlePayment}
+        disabled={loading || !stripe || !elements}
+      >
+        {loading ? "Przetwarzanie..." : "Zapłać"}
+      </button>
+    </div>
+  );
+}
+
+function PaymentPage(): React.JSX.Element {
+  return (
+    <Elements stripe={stripePromise}>
+      <CheckoutForm />
+    </Elements>
+  );
+}
+
+export default PaymentPage;
