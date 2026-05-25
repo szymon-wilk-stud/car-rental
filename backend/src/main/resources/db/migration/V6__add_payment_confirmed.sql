@@ -1,0 +1,2 @@
+ALTER TABLE reservations
+ADD COLUMN IF NOT EXISTS payment_confirmed BOOL NOT NULL DEFAULT FALSE;

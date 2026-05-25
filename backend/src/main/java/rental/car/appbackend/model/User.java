@@ -48,4 +48,6 @@ public class User {
 
     @NotNull(message = "Prawo jazdy jest wymagane")
     private Boolean drivingLicense;
+
+   
 }

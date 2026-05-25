@@ -115,6 +115,14 @@ export default class ApiService {
     return resp.data;
   }
 
+  static async updateReservation(id: string, payload: { status?: string; paymentConfirmed?: boolean }) {
+    const response = await axios.put<AdminReservation>(`${this.BASE_URL}/admin/reservations/${id}`, payload, {
+      headers: this.getHeader(),
+    });
+
+    return response.data;
+  }
+
   static async deleteCar(id: string): Promise<void> {
     await axios.delete(`${this.BASE_URL}/admin/cars/${id}`, {
       headers: this.getHeader(),
