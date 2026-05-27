@@ -72,3 +72,12 @@ export type PaymentRequest={
   amount:number;
   stripeToken:string
 };
+export type Reservation = {
+  id: string;
+  car: Car;
+  startTimestamp: string;
+  endTimestamp: string;
+  status: string;
+  totalPrice: number;
+  paymentConfirmed: boolean;
+};

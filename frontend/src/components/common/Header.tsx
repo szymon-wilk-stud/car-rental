@@ -68,6 +68,17 @@ function Header(): React.JSX.Element {
                 </Link>
               </li>
             )}
+            {isLoggedIn && !isAdmin && (
+              <li className="nav-item">
+                <Link
+                  className="nav-link"
+                  to="/reservations-history"
+                  style={{ fontSize: "1.1rem" }}
+                >
+                  Moje rezerwacje
+                </Link>
+              </li>
+            )}
           </ul>
 
           {/* Right side actions */}

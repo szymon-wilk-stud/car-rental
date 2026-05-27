@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import rental.car.appbackend.dto.CreateReservationRequest;
+import rental.car.appbackend.dto.ReservationResponse;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.model.Reservation;
 import rental.car.appbackend.model.ReservationStatus;
@@ -41,10 +42,18 @@ public class ReservationController {
     }
 
     @GetMapping
-    public List<Reservation> getAllReservations() {
+    public List<ReservationResponse> getAllReservations() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = (String) auth.getPrincipal();
-        return reservationRepository.findByUser_Email(email);
+        String email = null;
+        if (auth != null) {
+            email = auth.getName();
+        }
+
+        return reservationRepository
+            .findByUser_Email(email)
+            .stream()
+            .map(this::mapToResponse)
+            .toList();
     }
 
     @GetMapping("/{id}")
@@ -95,5 +104,21 @@ public class ReservationController {
         reservation.setTotalPrice(totalPrice);
 
         return reservationRepository.save(reservation);
+    }
+
+
+    private ReservationResponse mapToResponse(
+        Reservation reservation
+    ) {
+
+        return new ReservationResponse(
+            reservation.getId(),
+            reservation.getCar(),
+            reservation.getStartTimestamp(),
+            reservation.getEndTimestamp(),
+            reservation.getStatus(),
+            reservation.getTotalPrice(),
+            reservation.getPaymentConfirmed()
+        );
     }
 }

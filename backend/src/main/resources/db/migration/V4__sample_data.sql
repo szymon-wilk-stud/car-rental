@@ -6,10 +6,13 @@ VALUES
   RETURNING id, price
   ),
   new_users AS (
+-- user login:
+-- email: user_test@example.com
+-- password: user_test   (musiałem zmienic bo nie wiem jakie było!)
 INSERT INTO users (email, password, is_admin, first_name, last_name, date_of_birth, driving_license)
 VALUES
   ('admin_test@example.com', '$2a$10$7QJ9YqRzQ6Rz6XG2Z8wF8eQ6ZK3QqGz2FJjv0pQdJvYyYk2r2K5pW', true, 'Admin', 'Testowy', '1990-01-01', true),
-  ('user_test@example.com', '$2a$10$wH8X8lYqvPz5Q8uWzYv1ru0zF5yZ1Zz9QY6VbQz6nYQv7X0qKZ2eO', false, 'User', 'Testowy', '1995-05-05', true)
+  ('user_test@example.com', '$2a$12$wmE4UY4g/ReRWZcEUveMZOKZTlBMYHrPS1jgu4Phq1nzrFXvdO/6u', false, 'User', 'Testowy', '1995-05-05', true)
   RETURNING id, is_admin
   ),
   normal_user AS (
@@ -37,7 +40,7 @@ END AS start_timestamp,
         WHEN c.rn = 1 THEN NOW() + INTERVAL '3 days'
         WHEN c.rn = 2 THEN NOW() + INTERVAL '6 days'
 END AS end_timestamp,
-    'CONFIRMED',
+    'PENDING',
     c.price * 2
 FROM numbered_cars c
 CROSS JOIN normal_user u;

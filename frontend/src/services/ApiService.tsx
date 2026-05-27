@@ -1,5 +1,11 @@
 import axios from "axios";
-import type { AdminCar, AdminCustomer, AdminReservation, Car } from "./Types";
+import type {
+  AdminCar,
+  AdminCustomer,
+  AdminReservation,
+  Car,
+  Reservation,
+} from "./Types";
 import type { UserRegisterRequest } from "./Types";
 import type { UserRegisterResponse } from "./Types";
 import type { LoginRequest, LoginResponse, PaymentRequest } from "./Types";
@@ -94,9 +100,12 @@ export default class ApiService {
   }
 
   static async getAllUsersForAdmin(): Promise<AdminCustomer[]> {
-    const resp = await axios.get<AdminCustomer[]>(`${this.BASE_URL}/admin/users`, {
-      headers: this.getHeader(),
-    });
+    const resp = await axios.get<AdminCustomer[]>(
+      `${this.BASE_URL}/admin/users`,
+      {
+        headers: this.getHeader(),
+      },
+    );
 
     return resp.data;
   }
@@ -108,17 +117,27 @@ export default class ApiService {
   }
 
   static async getAllReservationsForAdmin(): Promise<AdminReservation[]> {
-    const resp = await axios.get<AdminReservation[]>(`${this.BASE_URL}/admin/reservations`, {
-      headers: this.getHeader(),
-    });
+    const resp = await axios.get<AdminReservation[]>(
+      `${this.BASE_URL}/admin/reservations`,
+      {
+        headers: this.getHeader(),
+      },
+    );
 
     return resp.data;
   }
 
-  static async updateReservation(id: string, payload: { status?: string; paymentConfirmed?: boolean }) {
-    const response = await axios.put<AdminReservation>(`${this.BASE_URL}/admin/reservations/${id}`, payload, {
-      headers: this.getHeader(),
-    });
+  static async updateReservation(
+    id: string,
+    payload: { status?: string; paymentConfirmed?: boolean },
+  ) {
+    const response = await axios.put<AdminReservation>(
+      `${this.BASE_URL}/admin/reservations/${id}`,
+      payload,
+      {
+        headers: this.getHeader(),
+      },
+    );
 
     return response.data;
   }
@@ -188,5 +207,16 @@ export default class ApiService {
     );
 
     return response.data;
+  }
+
+  static async getAllReservations(): Promise<Reservation[]> {
+    const resp = await axios.get<Reservation[]>(
+      `${this.BASE_URL}/reservations`,
+      {
+        headers: this.getHeader(),
+      },
+    );
+
+    return resp.data;
   }
 }
