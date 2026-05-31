@@ -2,6 +2,7 @@ package rental.car.appbackend;
 
 
 import com.stripe.exception.StripeException;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class PaymentController {
     PaymentService paymentService;
 
     @PostMapping
-    public ResponseEntity<String> completePayment(@RequestBody PaymentRequest paymentRequest)
+    public ResponseEntity<String> completePayment(@Valid @RequestBody PaymentRequest paymentRequest)
         throws StripeException {
         String chargeId = paymentService.charge(paymentRequest);
         return chargeId != null ? new ResponseEntity<String>(chargeId, HttpStatus.OK)
