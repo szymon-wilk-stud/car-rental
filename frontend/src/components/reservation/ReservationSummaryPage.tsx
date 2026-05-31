@@ -22,7 +22,9 @@ function ReservationSummaryPage(): React.JSX.Element {
       new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
   );
   const [totalPrice, setTotalPrice] = useState(0);
-  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
+  const [availabilityError, setAvailabilityError] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!state?.car) {
@@ -74,6 +76,9 @@ function ReservationSummaryPage(): React.JSX.Element {
     navigate("/payment", {
       state: {
         price: totalPrice,
+        carId: car.id,
+        startTimestamp,
+        endTimestamp,
       },
     });
   };
