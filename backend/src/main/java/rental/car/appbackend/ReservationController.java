@@ -3,6 +3,7 @@ package rental.car.appbackend;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,7 +14,6 @@ import rental.car.appbackend.dto.CreateReservationRequest;
 import rental.car.appbackend.dto.ReservationResponse;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.model.Reservation;
-import rental.car.appbackend.model.ReservationStatus;
 import rental.car.appbackend.model.User;
 import rental.car.appbackend.repository.CarRepository;
 import rental.car.appbackend.repository.ReservationRepository;
@@ -21,6 +21,7 @@ import rental.car.appbackend.repository.UserRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.Authentication;
 
+import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
@@ -43,11 +44,7 @@ public class ReservationController {
 
     @GetMapping
     public List<ReservationResponse> getAllReservations() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = null;
-        if (auth != null) {
-            email = auth.getName();
-        }
+        String email = getCurrentUserEmail();
 
         return reservationRepository
             .findByUser_Email(email)
@@ -58,8 +55,7 @@ public class ReservationController {
 
     @GetMapping("/{id}")
     public Reservation getReservationById(@PathVariable UUID id) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = (String) auth.getPrincipal();
+        String email = getCurrentUserEmail();
 
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
@@ -69,6 +65,33 @@ public class ReservationController {
         }
 
         return reservation;
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ReservationResponse cancelReservation(@PathVariable UUID id) {
+        String email = getCurrentUserEmail();
+
+        Reservation reservation = reservationRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
+
+        if (!reservation.getUser().getEmail().equals(email)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+
+        if ("CANCELLED".equals(reservation.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation is already cancelled");
+        }
+
+        if ("COMPLETED".equals(reservation.getStatus()) || "IN_PROGRESS".equals(reservation.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation cannot be cancelled");
+        }
+
+        if (!reservation.getStartTimestamp().isAfter(OffsetDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation has already started");
+        }
+
+        reservation.setStatus("CANCELLED");
+        return mapToResponse(reservationRepository.save(reservation));
     }
 
     @PostMapping
@@ -106,6 +129,13 @@ public class ReservationController {
         return reservationRepository.save(reservation);
     }
 
+    private String getCurrentUserEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getName() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
+        }
+        return auth.getName();
+    }
 
     private ReservationResponse mapToResponse(
         Reservation reservation
