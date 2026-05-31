@@ -70,7 +70,11 @@ export type UserRegisterResponse = {
 };
 export type PaymentRequest={
   amount:number;
-  stripeToken:string
+  stripeToken:string;
+  carId: string;
+  userId: string;
+  startTimestamp: string;
+  endTimestamp: string;
 };
 export type Reservation = {
   id: string;

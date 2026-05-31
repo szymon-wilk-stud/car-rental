@@ -15,6 +15,9 @@ const stripePromise = loadStripe(import.meta.env.VITE_PUBLISHABLE_KEY);
 
 interface PriceState {
   price: number;
+  carId: string;
+  startTimestamp: string;
+  endTimestamp: string;
 }
 
 function CheckoutForm(): React.JSX.Element {
@@ -52,6 +55,10 @@ function CheckoutForm(): React.JSX.Element {
     const payment: PaymentRequest = {
       amount: state.price * 100,
       stripeToken: tokenResult.token.id,
+      carId: state.carId,
+      userId: ApiService.getUserId()!,
+      startTimestamp: state.startTimestamp,
+      endTimestamp: state.endTimestamp,
     };
 
     try {

@@ -32,6 +32,18 @@ export default class ApiService {
     return !!token && !this.isAdmin();
   }
 
+  static getLoggedInUser(): LoginResponse | null {
+    const user = localStorage.getItem("user");
+
+    return user ? JSON.parse(user) : null;
+  }
+
+  static getUserId(): string | null {
+    const user = this.getLoggedInUser();
+
+    return user ? user.id : null;
+  }
+
   static getHeader(): Record<string, string> {
     const token = this.getToken();
 
