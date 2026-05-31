@@ -16,6 +16,7 @@ import AdminReservationsPage from "./components/admin/AdminReservationsPage";
 import AdminCustomersPage from "./components/admin/AdminCustomersPage";
 import AdminCarFormPage from "./components/admin/AdminCarFormPage";
 import PaymentPage from "./components/reservation/PaymentPage";
+import ReservationsHistoryPage from "./components/reservation/ReservationsHistoryPage";
 
 function App(): React.JSX.Element {
   return (
@@ -38,6 +39,10 @@ function App(): React.JSX.Element {
           <Route
             path="/payment"
             element={<CustomerRoute element={<PaymentPage />} />}
+          ></Route>
+          <Route
+            path="/reservations-history"
+            element={<CustomerRoute element={<ReservationsHistoryPage />} />}
           ></Route>
 
           {/* ADMIN ROUTES */}
