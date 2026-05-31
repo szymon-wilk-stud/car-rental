@@ -75,6 +75,18 @@ export default class ApiService {
     return response.data;
   }
 
+  static async calculatePrice(
+    carId: string,
+    startTimestamp: string,
+    endTimestamp: string,
+  ): Promise<number> {
+    const response = await axios.get<{ totalPrice: number }>(
+      `${this.BASE_URL}/reservations/price`,
+      { params: { carId, startTimestamp, endTimestamp } },
+    );
+    return response.data.totalPrice;
+  }
+
   static async registerUser(
     registrationData: UserRegisterRequest,
   ): Promise<UserRegisterResponse> {
