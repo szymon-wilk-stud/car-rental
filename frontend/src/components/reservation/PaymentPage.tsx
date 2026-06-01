@@ -8,12 +8,14 @@ import {
 
 import ApiService from "../../services/ApiService";
 import type { PaymentRequest } from "../../services/Types";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import type { Car } from "../../services/Types";
 
 const stripePromise = loadStripe(import.meta.env.VITE_PUBLISHABLE_KEY);
 
 interface PriceState {
+  car: Car;
   price: number;
   carId: string;
   startTimestamp: string;
@@ -22,6 +24,7 @@ interface PriceState {
 
 function CheckoutForm(): React.JSX.Element {
   const location = useLocation();
+  const navigate = useNavigate();
   const stripe = useStripe();
   const elements = useElements();
   const state = location.state as PriceState | null;
@@ -62,11 +65,17 @@ function CheckoutForm(): React.JSX.Element {
     };
 
     try {
-      const response = await ApiService.createPayment(payment);
+      const chargeId = await ApiService.createPayment(payment);
 
-      console.log(response);
-
-      alert("Płatność zakończona sukcesem");
+      navigate("/reservation-confirmation", {
+        state: {
+          car: state.car,
+          startTimestamp: state.startTimestamp,
+          endTimestamp: state.endTimestamp,
+          totalPrice: state.price,
+          chargeId,
+        },
+      });
     } catch (error) {
       console.error(error);
       alert("Błąd backendu");

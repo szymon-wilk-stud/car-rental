@@ -76,6 +76,7 @@ function ReservationSummaryPage(): React.JSX.Element {
   const handleProceedToPayment = () => {
     navigate("/payment", {
       state: {
+        car,
         price: totalPrice,
         carId: car.id,
         startTimestamp,
