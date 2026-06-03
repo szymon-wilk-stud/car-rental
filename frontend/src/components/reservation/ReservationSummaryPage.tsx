@@ -34,17 +34,18 @@ function ReservationSummaryPage(): React.JSX.Element {
   }, [state, navigate]);
 
   useEffect(() => {
-    if (startTimestamp && endTimestamp && state?.car) {
-      const start = new Date(startTimestamp);
-      const end = new Date(endTimestamp);
-      const diffTime = end.getTime() - start.getTime();
-      if (diffTime > 0) {
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        setTotalPrice(diffDays * state.car.price);
-      } else {
-        setTotalPrice(0);
-      }
+    if (!startTimestamp || !endTimestamp || !state?.car) return;
+
+    const start = new Date(startTimestamp);
+    const end = new Date(endTimestamp);
+    if (end <= start) {
+      setTotalPrice(0);
+      return;
     }
+
+    ApiService.calculatePrice(state.car.id, startTimestamp, endTimestamp)
+      .then((price) => setTotalPrice(price))
+      .catch(() => setTotalPrice(0));
   }, [startTimestamp, endTimestamp, state?.car]);
 
   useEffect(() => {
@@ -75,6 +76,7 @@ function ReservationSummaryPage(): React.JSX.Element {
   const handleProceedToPayment = () => {
     navigate("/payment", {
       state: {
+        car,
         price: totalPrice,
         carId: car.id,
         startTimestamp,

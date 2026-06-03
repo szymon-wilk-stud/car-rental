@@ -94,6 +94,21 @@ public class ReservationController {
         return mapToResponse(reservationRepository.save(reservation));
     }
 
+    @GetMapping("/price")
+    public java.util.Map<String, Long> calculatePrice(
+            @org.springframework.web.bind.annotation.RequestParam UUID carId,
+            @org.springframework.web.bind.annotation.RequestParam OffsetDateTime startTimestamp,
+            @org.springframework.web.bind.annotation.RequestParam OffsetDateTime endTimestamp) {
+
+        Car car = carRepository.findById(carId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Car not found"));
+
+        long days = ChronoUnit.DAYS.between(startTimestamp, endTimestamp);
+        if (days == 0) days = 1;
+
+        return java.util.Map.of("totalPrice", days * car.getPrice());
+    }
+
     @PostMapping
     public Reservation createReservation(@Valid @RequestBody CreateReservationRequest request) {
         if (!request.endTimestamp().isAfter(request.startTimestamp())) {
