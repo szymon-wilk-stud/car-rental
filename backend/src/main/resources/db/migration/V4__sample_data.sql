@@ -40,7 +40,7 @@ END AS start_timestamp,
         WHEN c.rn = 1 THEN NOW() + INTERVAL '3 days'
         WHEN c.rn = 2 THEN NOW() + INTERVAL '6 days'
 END AS end_timestamp,
-    'PENDING',
+    'Pending',
     c.price * 2
 FROM numbered_cars c
 CROSS JOIN normal_user u;

@@ -6,62 +6,17 @@ import ApiService from "../../services/ApiService";
 
 function ReservationsHistoryPage(): React.JSX.Element {
   const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [selectedStatus, setSelectedStatus] = useState<string>("PENDING");
+  const [selectedStatus, setSelectedStatus] = useState<string>("Pending");
 
   const filteredReservations = reservations.filter((reservation) => {
-    if (selectedStatus === "ALL") {
-      return true;
-    }
-
-    if (selectedStatus === "PENDING") {
-      return (
-        reservation.status === "PENDING" || reservation.status === "Oczekująca"
-      );
-    }
-
-    if (selectedStatus === "IN_PROGRESS") {
-      return (
-        reservation.status === "IN_PROGRESS" ||
-        reservation.status === "W trakcie"
-      );
-    }
-
-    if (selectedStatus === "COMPLETED") {
-      return (
-        reservation.status === "COMPLETED" ||
-        reservation.status === "Zakończona"
-      );
-    }
-
-    if (selectedStatus === "CANCELLED") {
-      return (
-        reservation.status === "CANCELLED" || reservation.status === "Anulowana"
-      );
-    }
-
-    return true;
+    if (selectedStatus === "ALL") return true;
+    return reservation.status === selectedStatus;
   });
 
-  const pendingCount = reservations.filter(
-    (reservation) =>
-      reservation.status === "PENDING" || reservation.status === "Oczekująca",
-  ).length;
-
-  const inProgressCount = reservations.filter(
-    (reservation) =>
-      reservation.status === "IN_PROGRESS" ||
-      reservation.status === "W trakcie",
-  ).length;
-
-  const completedCount = reservations.filter(
-    (reservation) =>
-      reservation.status === "COMPLETED" || reservation.status === "Zakończona",
-  ).length;
-
-  const cancelledCount = reservations.filter(
-    (reservation) =>
-      reservation.status === "CANCELLED" || reservation.status === "Anulowana",
-  ).length;
+  const pendingCount = reservations.filter((r) => r.status === "Pending").length;
+  const inProgressCount = reservations.filter((r) => r.status === "In progress").length;
+  const completedCount = reservations.filter((r) => r.status === "Completed").length;
+  const cancelledCount = reservations.filter((r) => r.status === "Canceled").length;
 
   useEffect(() => {
     const fetchReservations = async () => {
@@ -107,44 +62,44 @@ function ReservationsHistoryPage(): React.JSX.Element {
         <div className="card-body d-flex gap-3 flex-wrap">
           <button
             className={`btn fw-semibold ${
-              selectedStatus === "PENDING"
+              selectedStatus === "Pending"
                 ? "btn-warning text-white"
                 : "btn-light"
             }`}
-            onClick={() => setSelectedStatus("PENDING")}
+            onClick={() => setSelectedStatus("Pending")}
           >
             Oczekujące ({pendingCount})
           </button>
 
           <button
             className={`btn fw-semibold ${
-              selectedStatus === "IN_PROGRESS"
+              selectedStatus === "In progress"
                 ? "btn-warning text-white"
                 : "btn-light"
             }`}
-            onClick={() => setSelectedStatus("IN_PROGRESS")}
+            onClick={() => setSelectedStatus("In progress")}
           >
             W trakcie ({inProgressCount})
           </button>
 
           <button
             className={`btn fw-semibold ${
-              selectedStatus === "COMPLETED"
+              selectedStatus === "Completed"
                 ? "btn-warning text-white"
                 : "btn-light"
             }`}
-            onClick={() => setSelectedStatus("COMPLETED")}
+            onClick={() => setSelectedStatus("Completed")}
           >
             Zakończone ({completedCount})
           </button>
 
           <button
             className={`btn fw-semibold ${
-              selectedStatus === "CANCELLED"
+              selectedStatus === "Canceled"
                 ? "btn-warning text-white"
                 : "btn-light"
             }`}
-            onClick={() => setSelectedStatus("CANCELLED")}
+            onClick={() => setSelectedStatus("Canceled")}
           >
             Anulowane ({cancelledCount})
           </button>

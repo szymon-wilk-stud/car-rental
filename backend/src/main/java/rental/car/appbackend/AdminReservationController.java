@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import rental.car.appbackend.model.Reservation;
+import rental.car.appbackend.model.ReservationStatus;
 import rental.car.appbackend.repository.ReservationRepository;
 
 import java.util.List;
@@ -49,7 +50,14 @@ public class AdminReservationController {
 
         return reservationRepository.findById(id)
                 .map(r -> {
-                    if (req.status != null) r.setStatus(req.status);
+                    if (req.status != null) {
+                        try {
+                            ReservationStatus.fromValue(req.status);
+                        } catch (IllegalArgumentException e) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status value");
+                        }
+                        r.setStatus(req.status);
+                    }
                     if (req.paymentConfirmed != null) r.setPaymentConfirmed(req.paymentConfirmed);
                     return ResponseEntity.ok(reservationRepository.save(r));
                 })

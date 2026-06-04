@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import rental.car.appbackend.dto.PaymentRequest;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.model.Reservation;
+import rental.car.appbackend.model.ReservationStatus;
 import rental.car.appbackend.model.User;
 import rental.car.appbackend.repository.CarRepository;
 import rental.car.appbackend.repository.ReservationRepository;
@@ -105,7 +106,7 @@ public class PaymentService {
         reservation.setUser(user);
         reservation.setStartTimestamp(paymentRequest.getStartTimestamp());
         reservation.setEndTimestamp(paymentRequest.getEndTimestamp());
-        reservation.setStatus("PENDING");
+        reservation.setStatus(ReservationStatus.PENDING.getValue());
         reservation.setTotalPrice(totalPrice);
         reservation.setPaymentConfirmed(true);
 

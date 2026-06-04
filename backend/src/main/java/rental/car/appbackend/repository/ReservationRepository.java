@@ -20,7 +20,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             SELECT COUNT(r) > 0
             FROM Reservation r
             WHERE r.car.id = :carId
-              AND r.status NOT IN ('CANCELLED', 'COMPLETED')
+              AND r.status NOT IN ('Canceled', 'Completed')
               AND r.startTimestamp <= :now
               AND r.endTimestamp >= :now
             """)
@@ -33,7 +33,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             SELECT COUNT(r) > 0
             FROM Reservation r
             WHERE r.car.id = :carId
-              AND r.status <> 'CANCELLED'
+              AND r.status <> 'Canceled'
               AND r.startTimestamp < :endTimestamp
               AND r.endTimestamp > :startTimestamp
             """)

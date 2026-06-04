@@ -23,10 +23,10 @@ function ReservationCard({
     }).format(price);
 
   const statusConfig: Record<string, { label: string; className: string }> = {
-    COMPLETED: { label: "Zakończona", className: "text-bg-success" },
-    PENDING:   { label: "Oczekująca",   className: "text-bg-warning" },
-    IN_PROGRESS:   { label: "W trakcie",   className: "text-bg-warning" },
-    CANCELLED: { label: "Anulowana",    className: "text-bg-danger" },
+    "Completed":   { label: "Zakończona", className: "text-bg-success" },
+    "Pending":     { label: "Oczekująca", className: "text-bg-warning" },
+    "In progress": { label: "W trakcie",  className: "text-bg-warning" },
+    "Canceled":    { label: "Anulowana",  className: "text-bg-danger" },
   };
 
   const status = statusConfig[reservation.status] ?? {
@@ -119,7 +119,7 @@ function ReservationCard({
           <i className="bi bi-file-text me-1" />
           Szczegóły
         </button>
-        {reservation.status != "COMPLETED" && reservation.status != "CANCELLED" && (
+        {reservation.status !== "Completed" && reservation.status !== "Canceled" && (
           <button
             className="btn btn-outline-danger btn-sm flex-grow-1"
             onClick={() => {}}

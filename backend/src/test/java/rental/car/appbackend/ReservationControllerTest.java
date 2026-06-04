@@ -43,7 +43,7 @@ class ReservationControllerTest {
             .build();
 
         UUID reservationId = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        Reservation reservation = buildReservation(reservationId, "user@example.com", "PENDING");
+        Reservation reservation = buildReservation(reservationId, "user@example.com", "Pending");
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -53,7 +53,7 @@ class ReservationControllerTest {
         mockMvc.perform(patch("/api/reservations/{id}/cancel", reservationId))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(reservationId.toString()))
-            .andExpect(jsonPath("$.status").value("CANCELLED"));
+            .andExpect(jsonPath("$.status").value("Canceled"));
 
         verify(reservationRepository).save(reservation);
     }
@@ -68,7 +68,7 @@ class ReservationControllerTest {
             .build();
 
         UUID reservationId = UUID.fromString("22222222-2222-2222-2222-222222222222");
-        Reservation reservation = buildReservation(reservationId, "owner@example.com", "PENDING");
+        Reservation reservation = buildReservation(reservationId, "owner@example.com", "Pending");
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
@@ -90,7 +90,7 @@ class ReservationControllerTest {
             .build();
 
         UUID reservationId = UUID.fromString("33333333-3333-3333-3333-333333333333");
-        Reservation reservation = buildReservation(reservationId, "user@example.com", "PENDING");
+        Reservation reservation = buildReservation(reservationId, "user@example.com", "Pending");
         reservation.setStartTimestamp(OffsetDateTime.now().minusDays(1));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));

@@ -80,7 +80,7 @@ class PaymentServiceTest {
         assertEquals(user, reservation.getUser());
         assertEquals(startTimestamp, reservation.getStartTimestamp());
         assertEquals(endTimestamp, reservation.getEndTimestamp());
-        assertEquals("PENDING", reservation.getStatus());
+        assertEquals("Pending", reservation.getStatus());
         assertEquals(600L, reservation.getTotalPrice());
         assertTrue(reservation.getPaymentConfirmed());
     }
