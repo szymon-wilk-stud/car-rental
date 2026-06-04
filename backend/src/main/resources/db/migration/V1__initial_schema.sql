@@ -27,6 +27,6 @@ CREATE TABLE IF NOT EXISTS reservations (
     user_id UUID REFERENCES users(id),
     start_timestamp TIMESTAMPTZ NOT NULL,
     end_timestamp TIMESTAMPTZ NOT NULL,
-    status TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('Pending', 'In progress', 'Completed', 'Canceled')),
     total_price INT8 NOT NULL
 );

@@ -207,10 +207,10 @@ function AdminReservationsPage(): React.JSX.Element {
                           )
                         }
                       >
-                        <option>Oczekująca</option>
-                        <option>W trakcie</option>
-                        <option>Zakończona</option>
-                        <option>Anulowana</option>
+                        <option value="Pending">Oczekująca</option>
+                        <option value="In progress">W trakcie</option>
+                        <option value="Completed">Zakończona</option>
+                        <option value="Canceled">Anulowana</option>
                       </select>
                     </td>
 

@@ -14,6 +14,7 @@ import rental.car.appbackend.dto.CreateReservationRequest;
 import rental.car.appbackend.dto.ReservationResponse;
 import rental.car.appbackend.model.Car;
 import rental.car.appbackend.model.Reservation;
+import rental.car.appbackend.model.ReservationStatus;
 import rental.car.appbackend.model.User;
 import rental.car.appbackend.repository.CarRepository;
 import rental.car.appbackend.repository.ReservationRepository;
@@ -78,11 +79,11 @@ public class ReservationController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
         }
 
-        if ("CANCELLED".equals(reservation.getStatus())) {
+        if (ReservationStatus.CANCELED.getValue().equals(reservation.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation is already cancelled");
         }
 
-        if ("COMPLETED".equals(reservation.getStatus()) || "IN_PROGRESS".equals(reservation.getStatus())) {
+        if (ReservationStatus.COMPLETED.getValue().equals(reservation.getStatus()) || ReservationStatus.IN_PROGRESS.getValue().equals(reservation.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation cannot be cancelled");
         }
 
@@ -90,7 +91,7 @@ public class ReservationController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Reservation has already started");
         }
 
-        reservation.setStatus("CANCELLED");
+        reservation.setStatus(ReservationStatus.CANCELED.getValue());
         return mapToResponse(reservationRepository.save(reservation));
     }
 
@@ -138,7 +139,7 @@ public class ReservationController {
         reservation.setUser(user);
         reservation.setStartTimestamp(request.startTimestamp());
         reservation.setEndTimestamp(request.endTimestamp());
-        reservation.setStatus("PENDING");
+        reservation.setStatus(ReservationStatus.PENDING.getValue());
         reservation.setTotalPrice(totalPrice);
 
         return reservationRepository.save(reservation);
