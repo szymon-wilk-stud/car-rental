@@ -1,14 +1,19 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaCarSide, FaUser } from "react-icons/fa";
 import "./Header.css";
 import { useUser } from "../../context/UserContext";
-import ApiService from "../../services/ApiService";
 
 function Header(): React.JSX.Element {
   const { user, isLoggedIn, logout } = useUser();
   const location = useLocation();
+  const navigate = useNavigate();
   const isLoginPage = location.pathname === "/login";
-  const isAdmin = ApiService.isAdmin();
+  const isAdmin = !!user?.isAdmin;
+
+  const handleLogout = () => {
+    logout();
+    navigate("/home", { replace: true });
+  };
 
   return (
     <nav className="navbar navbar-expand-lg bg-light border-bottom shadow-sm py-3">
@@ -92,7 +97,7 @@ function Header(): React.JSX.Element {
                   </span>
                 </div>
                 <button
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="btn btn-outline-danger"
                   style={{ fontSize: "0.875rem" }}
                 >

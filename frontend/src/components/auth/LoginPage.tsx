@@ -22,6 +22,32 @@ type FormErrors = {
   password?: string;
 };
 
+const ADMIN_PATH_PREFIX = "/admin";
+const CUSTOMER_ONLY_PATHS = [
+  "/payment",
+  "/reservation-confirmation",
+  "/reservations-history",
+];
+
+function getPostLoginRedirectPath(
+  redirectPath: string,
+  isAdmin: boolean,
+): string {
+  if (redirectPath === "/login" || redirectPath === "/register") {
+    return "/home";
+  }
+
+  if (!isAdmin && redirectPath.startsWith(ADMIN_PATH_PREFIX)) {
+    return "/home";
+  }
+
+  if (isAdmin && CUSTOMER_ONLY_PATHS.includes(redirectPath)) {
+    return "/admin";
+  }
+
+  return redirectPath;
+}
+
 function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -90,7 +116,7 @@ function LoginPage(): React.JSX.Element {
       console.log("Login response:", userData);
       login(userData);
       console.log("Login successful:", userData);
-      navigate(redirectPath, {
+      navigate(getPostLoginRedirectPath(redirectPath, userData.isAdmin), {
         replace: true,
         state: redirectState,
       });
