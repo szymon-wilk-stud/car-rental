@@ -70,6 +70,10 @@ function RegisterForm(): React.JSX.Element {
 
         const today = new Date();
         const birth = new Date(value);
+        if (birth > today) {
+          return "Data urodzenia nie może być z przyszłości.";
+        }
+
         let age = today.getFullYear() - birth.getFullYear();
         const monthDiff = today.getMonth() - birth.getMonth();
 
@@ -85,6 +89,8 @@ function RegisterForm(): React.JSX.Element {
 
       case "drivingLicense":
         if (!value) return "Wybierz odpowiedź.";
+        if (value === "nie")
+          return "Do rejestracji wymagane jest posiadanie prawa jazdy.";
         return "";
 
       case "password":
@@ -189,8 +195,15 @@ function RegisterForm(): React.JSX.Element {
       setErrors({});
 
       navigate("/home");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Błąd rejestracji:", error);
+      if (error.response?.status === 409) {
+        setErrors({
+          email: error.response.data.email,
+        });
+      } else {
+        alert("Wystąpił błąd podczas rejestracji.");
+      }
     }
   };
 

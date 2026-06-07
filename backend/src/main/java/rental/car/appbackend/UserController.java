@@ -1,5 +1,6 @@
 package rental.car.appbackend;
 
+import org.springframework.web.server.ResponseStatusException;
 import rental.car.appbackend.dto.AuthResponse;
 import rental.car.appbackend.dto.AuthRequest;
 import rental.car.appbackend.model.User;
@@ -38,6 +39,13 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse createUser(@Valid @RequestBody User user) {
+        if (!user.getDrivingLicense()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Do rejestracji wymagane jest posiadanie prawa jazdy."
+            );
+        }
+
         user.setIsAdmin(false);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = userRepository.save(user);
