@@ -106,6 +106,43 @@ class AdminCarControllerTest {
     }
 
     @Test
+    void shouldRejectCreatingCarWithDuplicateLicensePlate() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
+
+        when(carRepository.existsByLicensePlate("WA12345")).thenReturn(true);
+
+        mockMvc.perform(post("/api/admin/cars")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(carPayload("WA12345", "BMW", "X5")))
+                .andExpect(status().isConflict());
+
+        verify(carRepository, never()).save(any(Car.class));
+    }
+
+    @Test
+    void shouldRejectUpdatingCarWithDuplicateLicensePlate() throws Exception {
+        CarRepository carRepository = mock(CarRepository.class);
+        ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(
+                new AdminCarController(carRepository, reservationRepository)
+        ).build();
+        UUID carId = UUID.fromString("44444444-4444-4444-4444-444444444444");
+
+        when(carRepository.existsByLicensePlateAndIdNot("WA12345", carId)).thenReturn(true);
+
+        mockMvc.perform(put("/api/admin/cars/{id}", carId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(carPayload("WA12345", "BMW", "X5")))
+                .andExpect(status().isConflict());
+
+        verify(carRepository, never()).save(any(Car.class));
+    }
+
+    @Test
     void shouldDeleteCar() throws Exception {
         CarRepository carRepository = mock(CarRepository.class);
         ReservationRepository reservationRepository = mock(ReservationRepository.class);
