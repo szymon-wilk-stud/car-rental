@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS cars (
     id UUID PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
-    license_plate TEXT NOT NULL,
+    license_plate TEXT NOT NULL UNIQUE,
     make TEXT NOT NULL,
     model TEXT NOT NULL,
     gearbox TEXT NOT NULL,

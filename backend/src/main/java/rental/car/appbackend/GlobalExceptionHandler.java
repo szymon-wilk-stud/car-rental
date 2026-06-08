@@ -41,6 +41,6 @@ public class GlobalExceptionHandler {
         assert ex.getReason() != null;
         return ResponseEntity
             .status(ex.getStatusCode())
-            .body(Map.of("error", ex.getReason()));
+            .body(Map.of("message", ex.getReason()));
     }
 }

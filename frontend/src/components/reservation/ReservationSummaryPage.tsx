@@ -25,6 +25,7 @@ function ReservationSummaryPage(): React.JSX.Element {
   const [availabilityError, setAvailabilityError] = useState<string | null>(
     null,
   );
+  const [pastDateError, setPastDateError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!state?.car) {
@@ -36,8 +37,17 @@ function ReservationSummaryPage(): React.JSX.Element {
   useEffect(() => {
     if (!startTimestamp || !endTimestamp || !state?.car) return;
 
+    const now = new Date();
     const start = new Date(startTimestamp);
     const end = new Date(endTimestamp);
+
+    if (start < now) {
+      setPastDateError("Data i godzina odbioru nie mogą być z przeszłości.");
+      setTotalPrice(0);
+      return;
+    }
+    setPastDateError(null);
+
     if (end <= start) {
       setTotalPrice(0);
       return;
@@ -73,6 +83,18 @@ function ReservationSummaryPage(): React.JSX.Element {
 
   const { car } = state;
 
+  const formatDateTimeLocal = (isoString: string) => {
+    if (!isoString) return "";
+    const date = new Date(isoString);
+    const tzoffset = date.getTimezoneOffset() * 60000;
+    const localISOTime = new Date(date.getTime() - tzoffset)
+      .toISOString()
+      .slice(0, 16);
+    return localISOTime;
+  };
+
+  const nowLocal = formatDateTimeLocal(new Date().toISOString());
+
   const handleProceedToPayment = () => {
     navigate("/payment", {
       state: {
@@ -83,16 +105,6 @@ function ReservationSummaryPage(): React.JSX.Element {
         endTimestamp,
       },
     });
-  };
-
-  const formatDateTimeLocal = (isoString: string) => {
-    if (!isoString) return "";
-    const date = new Date(isoString);
-    const tzoffset = date.getTimezoneOffset() * 60000;
-    const localISOTime = new Date(date.getTime() - tzoffset)
-      .toISOString()
-      .slice(0, 16);
-    return localISOTime;
   };
 
   return (
@@ -137,6 +149,7 @@ function ReservationSummaryPage(): React.JSX.Element {
                 type="datetime-local"
                 className="form-control"
                 id="startTimestamp"
+                min={nowLocal}
                 value={formatDateTimeLocal(startTimestamp)}
                 onChange={(e) =>
                   setStartTimestamp(new Date(e.target.value).toISOString())
@@ -151,6 +164,7 @@ function ReservationSummaryPage(): React.JSX.Element {
                 type="datetime-local"
                 className="form-control"
                 id="endTimestamp"
+                min={formatDateTimeLocal(startTimestamp)}
                 value={formatDateTimeLocal(endTimestamp)}
                 onChange={(e) =>
                   setEndTimestamp(new Date(e.target.value).toISOString())
@@ -158,6 +172,11 @@ function ReservationSummaryPage(): React.JSX.Element {
               />
             </div>
             <hr />
+            {pastDateError && (
+              <div className="alert alert-danger" role="alert">
+                {pastDateError}
+              </div>
+            )}
             {availabilityError && (
               <div className="alert alert-danger" role="alert">
                 {availabilityError}
@@ -170,7 +189,7 @@ function ReservationSummaryPage(): React.JSX.Element {
             <button
               className="btn btn-success btn-lg w-100 mb-3"
               onClick={handleProceedToPayment}
-              disabled={totalPrice <= 0 || !!availabilityError}
+              disabled={totalPrice <= 0 || !!availabilityError || !!pastDateError}
             >
               Przejdź do płatności
             </button>

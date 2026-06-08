@@ -52,6 +52,10 @@ public class AdminCarController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CarAdminResponse createCar(@Valid @RequestBody AdminCarRequest request) {
+        if (carRepository.existsByLicensePlate(request.licensePlate())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Samochód z taką tablicą rejestracyjną już istnieje");
+        }
         Car car = new Car();
         applyRequest(car, request);
         return toResponse(carRepository.save(car), OffsetDateTime.now());
@@ -59,6 +63,10 @@ public class AdminCarController {
 
     @PutMapping("/{id}")
     public CarAdminResponse updateCar(@PathVariable UUID id, @Valid @RequestBody AdminCarRequest request) {
+        if (carRepository.existsByLicensePlateAndIdNot(request.licensePlate(), id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Samochód z taką tablicą rejestracyjną już istnieje");
+        }
         Car car = findCar(id);
         applyRequest(car, request);
         return toResponse(carRepository.save(car), OffsetDateTime.now());

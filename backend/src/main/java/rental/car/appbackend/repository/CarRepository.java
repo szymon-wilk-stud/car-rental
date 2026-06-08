@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CarRepository extends JpaRepository<Car, UUID> {
+    boolean existsByLicensePlate(String licensePlate);
+    boolean existsByLicensePlateAndIdNot(String licensePlate, UUID id);
+
     @Query(value = """
             SELECT c.*
             FROM cars c
