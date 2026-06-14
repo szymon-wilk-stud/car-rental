@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/cars", "/api/cars/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/reservations/price").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                .requestMatchers("/api/tickets/**").authenticated()
                 .requestMatchers(
                     "/v3/api-docs",
                     "/v3/api-docs/**",
