@@ -9,6 +9,7 @@ import type {
 import type { UserRegisterRequest } from "./Types";
 import type { UserRegisterResponse } from "./Types";
 import type { LoginRequest, LoginResponse, PaymentRequest } from "./Types";
+import type { AdminTicket, CreateTicketRequest, Ticket } from "./Types";
 
 export default class ApiService {
   static BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
@@ -236,6 +237,37 @@ export default class ApiService {
   static async getAllReservations(): Promise<Reservation[]> {
     const resp = await axios.get<Reservation[]>(
       `${this.BASE_URL}/reservations`,
+      {
+        headers: this.getHeader(),
+      },
+    );
+
+    return resp.data;
+  }
+
+  static async createTicket(ticket: CreateTicketRequest): Promise<Ticket> {
+    const response = await axios.post<Ticket>(
+      `${this.BASE_URL}/tickets`,
+      ticket,
+      {
+        headers: this.getHeader(),
+      },
+    );
+
+    return response.data;
+  }
+
+  static async getMyTickets(): Promise<Ticket[]> {
+    const resp = await axios.get<Ticket[]>(`${this.BASE_URL}/tickets`, {
+      headers: this.getHeader(),
+    });
+
+    return resp.data;
+  }
+
+  static async getAllTicketsForAdmin(): Promise<AdminTicket[]> {
+    const resp = await axios.get<AdminTicket[]>(
+      `${this.BASE_URL}/admin/tickets`,
       {
         headers: this.getHeader(),
       },
