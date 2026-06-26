@@ -90,10 +90,21 @@ function ReportIssuePage(): React.JSX.Element {
       return;
     }
     setLoading(true);
-    // symulacja wysyłki (brak endpointu backendu)
-    await new Promise((r) => setTimeout(r, 800));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      await ApiService.createTicket({
+        category: form.category,
+        description: form.description,
+        reservationId: form.reservationId || null,
+      });
+      setSubmitted(true);
+    } catch {
+      setErrors((prev) => ({
+        ...prev,
+        submit: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
+      }));
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ---------- SUCCESS STATE ----------
@@ -271,6 +282,12 @@ function ReportIssuePage(): React.JSX.Element {
             </div>
 
           </div>
+
+          {errors.submit && (
+            <div className="alert alert-danger" role="alert">
+              {errors.submit}
+            </div>
+          )}
 
           {/* Buttons */}
           <div className="d-flex gap-3 mb-5">

@@ -85,3 +85,40 @@ export type Reservation = {
   totalPrice: number;
   paymentConfirmed: boolean;
 };
+
+export type CreateTicketRequest = {
+  reservationId?: string | null;
+  category: string;
+  description: string;
+  email?: string;
+  phoneNumber?: string;
+};
+
+export type Ticket = {
+  id: string;
+  category: string;
+  description: string;
+  email?: string;
+  phoneNumber?: string;
+  reservation?: Reservation;
+};
+
+export type AdminTicket = {
+  id: string;
+  category: string;
+  description: string;
+  email?: string;
+  phoneNumber?: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  reservation?: {
+    id: string;
+    car: Car;
+    startTimestamp: string;
+    endTimestamp: string;
+  } | null;
+};
